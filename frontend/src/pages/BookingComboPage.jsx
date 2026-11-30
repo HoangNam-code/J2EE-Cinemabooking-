@@ -15,13 +15,14 @@ import {
   MapPin, 
   Armchair 
 } from 'lucide-react';
-import { foodApi, bookingApi } from '../api';
+import { foodApi, bookingApi, promotionApi } from '../api';
 import { MovieImage } from '../components/common/MovieImage';
 
 export const BookingComboPage = () => {
   const navigate = useNavigate();
 
   const [foods, setFoods] = useState([]);
+  const [promotions, setPromotions] = useState([]);
   const [quantities, setQuantities] = useState({});
   const [activeCategory, setActiveCategory] = useState('Tất cả');
   const [promoCode, setPromoCode] = useState('');
@@ -60,8 +61,12 @@ export const BookingComboPage = () => {
   const loadFoods = async () => {
     try {
       setLoading(true);
-      const data = await foodApi.getAll();
-      setFoods(Array.isArray(data) ? data : []);
+      const [foodData, promoData] = await Promise.all([
+        foodApi.getAll(),
+        promotionApi.getAll().catch(() => []),
+      ]);
+      setFoods(Array.isArray(foodData) ? foodData : []);
+      setPromotions(Array.isArray(promoData) ? promoData : []);
     } catch (err) {
       console.error('Error loading foods:', err);
       toast.error('Không thể tải thực đơn bắp nước');
@@ -141,27 +146,52 @@ export const BookingComboPage = () => {
   const totalBeforeDiscount = ticketSubtotal + foodSubtotal;
   const finalTotal = Math.max(0, totalBeforeDiscount - discountAmount);
 
-  const handleApplyPromo = () => {
-    const code = promoCode.trim().toUpperCase();
+  // Tự động tính lại tiền giảm khi tổng đơn thay đổi (thêm/bớt bắp nước)
+  useEffect(() => {
+    if (!appliedPromo) return;
+    const found = promotions.find((p) => p.promotionCode === appliedPromo);
+    if (!found) return;
+    const minAmount = Number(found.minAmount || 0);
+    if (totalBeforeDiscount < minAmount) {
+      setDiscountAmount(0);
+      setAppliedPromo('');
+      toast.warning(`Mã ${appliedPromo} đã bị gỡ vì tổng đơn chưa đạt mức tối thiểu ${formatPriceVND(minAmount)}.`);
+      return;
+    }
+    const discount =
+      found.discountType === 'PERCENT'
+        ? Math.round(totalBeforeDiscount * (Number(found.discountValue) / 100))
+        : Math.min(Number(found.discountValue), totalBeforeDiscount);
+    setDiscountAmount(discount);
+  }, [totalBeforeDiscount, appliedPromo, promotions]);
+
+  const handleApplyPromo = (overrideCode) => {
+    const code = (typeof overrideCode === 'string' ? overrideCode : promoCode).trim().toUpperCase();
     if (!code) {
-      toast.warning('Vui lòng nhập mã khuyến mãi!');
+      toast.warning('Vui lòng nhập hoặc chọn mã khuyến mãi!');
       return;
     }
 
-    if (code === 'WELCOME10') {
-      const discount = Math.round(totalBeforeDiscount * 0.1);
+    if (typeof overrideCode === 'string') {
+      setPromoCode(code);
+    }
+
+    const found = promotions.find((p) => p.promotionCode === code);
+    if (found) {
+      const minAmount = Number(found.minAmount || 0);
+      if (totalBeforeDiscount < minAmount) {
+        toast.warning(`Mã ${code} chỉ áp dụng cho đơn từ ${formatPriceVND(minAmount)} (hiện tại: ${formatPriceVND(totalBeforeDiscount)}).`);
+        return;
+      }
+      const discount =
+        found.discountType === 'PERCENT'
+          ? Math.round(totalBeforeDiscount * (Number(found.discountValue) / 100))
+          : Math.min(Number(found.discountValue), totalBeforeDiscount);
       setDiscountAmount(discount);
       setAppliedPromo(code);
-      toast.success(`Đã áp dụng mã WELCOME10 (-10%): giảm ${formatPriceVND(discount)}!`);
-    } else if (code === 'CINE50K') {
-      const discount = Math.min(50000, totalBeforeDiscount);
-      setDiscountAmount(discount);
-      setAppliedPromo(code);
-      toast.success(`Đã áp dụng mã CINE50K: giảm ${formatPriceVND(discount)}!`);
+      toast.success(`Đã áp dụng mã ${code}: giảm ${formatPriceVND(discount)}!`);
     } else {
-      // Allow code to be sent to backend validation
-      setAppliedPromo(code);
-      toast.info(`Mã voucher ${code} sẽ được kiểm tra khi tạo giữ chỗ`);
+      toast.error(`Mã khuyến mãi "${code}" không tồn tại hoặc đã hết hạn!`);
     }
   };
 
@@ -425,28 +455,97 @@ export const BookingComboPage = () => {
                 </div>
               )}
 
-              {/* Promotion Code Input */}
-              <div className="space-y-2 pt-2 border-t border-neutral-800/60">
-                <label className="text-xs font-mono text-neutral-400 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Mã khuyến mãi:</span>
+              {/* Promotion Code Input & Available Vouchers */}
+              <div className="space-y-3 pt-2 border-t border-neutral-800/60">
+                <label className="text-xs font-mono text-neutral-400 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Mã khuyến mãi:</span>
+                  </span>
+                  {promotions.length > 0 && (
+                    <span className="text-[10px] text-amber-400 font-semibold">
+                      {promotions.length} voucher khả dụng
+                    </span>
+                  )}
                 </label>
+
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="VD: WELCOME10, CINE50K"
+                    placeholder="VD: WELCOME10, IMAX20..."
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}
                     className="flex-1 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs font-mono text-white placeholder-neutral-600 uppercase focus:border-amber-400 transition-colors"
                   />
                   <button
                     type="button"
-                    onClick={handleApplyPromo}
+                    onClick={() => handleApplyPromo()}
                     className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-amber-400 border border-neutral-800 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer shrink-0"
                   >
                     Áp dụng
                   </button>
                 </div>
+
+                {/* Danh sách Voucher cho người dùng nhìn thấy & chọn trực tiếp */}
+                {promotions.length > 0 && (
+                  <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-neutral-800 [&::-webkit-scrollbar-thumb]:rounded-full">
+                    {promotions.map((p) => {
+                      const minAmount = Number(p.minAmount || 0);
+                      const isEligible = totalBeforeDiscount >= minAmount;
+                      const isApplied = appliedPromo === p.promotionCode;
+                      const discountLabel =
+                        p.discountType === 'PERCENT'
+                          ? `-${Number(p.discountValue)}%`
+                          : `-${formatPriceVND(p.discountValue)}`;
+
+                      return (
+                        <button
+                          key={p.promotionId}
+                          type="button"
+                          disabled={!isEligible}
+                          onClick={() => handleApplyPromo(p.promotionCode)}
+                          className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                            isApplied
+                              ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-300'
+                              : isEligible
+                              ? 'bg-neutral-950/90 border-neutral-800 hover:border-amber-400/60 text-neutral-200 cursor-pointer'
+                              : 'bg-neutral-950/40 border-neutral-800/50 text-neutral-500 opacity-65 cursor-not-allowed'
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/30 text-amber-300 font-mono text-[10px] font-bold">
+                                {p.promotionCode}
+                              </span>
+                              <span className="text-[11px] font-bold text-emerald-400 font-mono">
+                                {discountLabel}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-neutral-300 truncate mt-0.5">
+                              {p.promotionName}
+                            </div>
+                            <div className="text-[10px] text-neutral-500 font-mono">
+                              Đơn tối thiểu: {formatPriceVND(minAmount)}
+                            </div>
+                          </div>
+
+                          <span
+                            className={`text-[10px] font-mono font-bold px-2 py-1 rounded-lg shrink-0 ${
+                              isApplied
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : isEligible
+                                ? 'bg-amber-400 text-neutral-950'
+                                : 'bg-neutral-900 text-neutral-500'
+                            }`}
+                          >
+                            {isApplied ? '✓ Đã dùng' : isEligible ? 'Dùng ngay' : `Thiếu ${formatPriceVND(minAmount - totalBeforeDiscount)}`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
                 {discountAmount > 0 && (
                   <div className="flex items-center justify-between text-xs font-mono text-emerald-400 pt-1">
                     <span>Khuyến mãi ({appliedPromo}):</span>

@@ -4,9 +4,11 @@ import Ticket_Movie.demo.dto.response.ApiResponse;
 import Ticket_Movie.demo.dto.response.MovieDetailResponse;
 import Ticket_Movie.demo.entity.Cinema;
 import Ticket_Movie.demo.entity.Food;
+import Ticket_Movie.demo.entity.Promotion;
 import Ticket_Movie.demo.entity.Showtime;
 import Ticket_Movie.demo.repository.CinemaRepository;
 import Ticket_Movie.demo.repository.FoodRepository;
+import Ticket_Movie.demo.repository.PromotionRepository;
 import Ticket_Movie.demo.repository.ShowtimeRepository;
 import Ticket_Movie.demo.service.MovieService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,6 +42,7 @@ public class AiController {
     private final ShowtimeRepository showtimeRepository;
     private final FoodRepository foodRepository;
     private final CinemaRepository cinemaRepository;
+    private final PromotionRepository promotionRepository;
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM");
@@ -138,14 +141,25 @@ public class AiController {
             pickedMovies = nowShowing.stream().limit(2).collect(Collectors.toList());
             followUpPrompts = List.of("📅 Lịch chiếu hôm nay", "🎟️ Giá vé & Ưu đãi", "🍿 Menu bắp nước & Combo");
         }
-        // 5. Giá vé, Ưu đãi & Mã giảm giá
+        // 5. Giá vé, Ưu đãi & Mã giảm giá (Đọc động từ DB)
         else if (matchesAny(lower, "giá vé", "bao nhiêu", "tiền", "ưu đãi", "giảm giá", "voucher", "khuyến mãi", "mã")) {
-            reply.append("**Bảng giá vé & Ưu đãi tại CinePrime:**\n")
+            List<Promotion> activePromos = promotionRepository.findByStatus(Promotion.Status.ACTIVE);
+            reply.append("**Bảng giá vé tại CinePrime:**\n")
                  .append("• **Ghế Thường (2D):** 50.000đ – 95.000đ\n")
-                 .append("• **Ghế VIP:** Phụ thu +15.000đ (vị trí trung tâm đẹp nhất)\n")
-                 .append("• **Ghế Đôi Couple:** Từ 100.000đ/cặp\n")
-                 .append("• **Phòng IMAX / Dolby Atmos:** Từ 140.000đ – 185.000đ\n\n")
-                 .append("🎁 Nhập mã **`WELCOME10`** ở bước thanh toán để được **giảm ngay 10%** khi đặt vé online!");
+                 .append("• **Ghế VIP:** Phụ thu +15.000đ | **Ghế Đôi Couple:** Từ 100.000đ/cặp\n")
+                 .append("• **Phòng IMAX / Dolby Atmos:** Từ 140.000đ – 185.000đ\n\n");
+
+            if (!activePromos.isEmpty()) {
+                reply.append("🎁 **Các mã Voucher đang mở áp dụng ngay tại bước chọn Combo:**\n");
+                for (Promotion p : activePromos) {
+                    String discountStr = p.getDiscountType() == Promotion.DiscountType.PERCENT
+                            ? p.getDiscountValue().intValue() + "%"
+                            : String.format("%,.0fđ", p.getDiscountValue());
+                    String minStr = String.format("%,.0fđ", p.getMinAmount());
+                    reply.append("• `").append(p.getPromotionCode()).append("` — Giảm **").append(discountStr)
+                         .append("** (đơn từ ").append(minStr).append(")\n");
+                }
+            }
             followUpPrompts = List.of("📅 Lịch chiếu hôm nay", "🍿 Menu bắp nước & Combo", "💳 Hướng dẫn thanh toán");
         }
         // 6. Hướng dẫn đặt vé, thanh toán & vé QR

@@ -33,6 +33,10 @@ export const foodApi = {
   getAll: () => client.get('/foods'),
 };
 
+export const promotionApi = {
+  getAll: () => client.get('/promotions'),
+};
+
 export const bookingApi = {
   createHold: (payload) => client.post('/bookings/hold', payload),
   getSummary: (bookingId) => client.get(`/bookings/${bookingId}`),
