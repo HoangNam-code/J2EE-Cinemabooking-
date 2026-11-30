@@ -2,6 +2,7 @@ package Ticket_Movie.demo.config;
 
 import Ticket_Movie.demo.security.JwtAuthEntryPoint;
 import Ticket_Movie.demo.security.JwtAuthFilter;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,6 +47,9 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        // Cho phép các dispatcher type bất đồng bộ (Async cho GraphQL) & lỗi
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.FORWARD, DispatcherType.ERROR).permitAll()
+
                         // Swagger & OpenAPI & GraphQL GraphiQL
                         .requestMatchers(
                                 "/swagger-ui/**",
@@ -53,6 +57,7 @@ public class SecurityConfig {
                                 "/api-docs/**",
                                 "/v3/api-docs/**",
                                 "/graphql/**",
+                                "/graphql",
                                 "/graphiql/**",
                                 "/graphiql"
                         ).permitAll()

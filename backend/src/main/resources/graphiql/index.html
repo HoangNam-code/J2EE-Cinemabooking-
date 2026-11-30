@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CinePrime - Spring for GraphQL IDE (Seminar J2EE)</title>
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            width: 100vw;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0b0f17;
+        }
+        #graphiql {
+            height: 100vh;
+        }
+    </style>
+    <!-- React & ReactDOM (Pinned Stable 18.2.0 from jsDelivr) -->
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js" crossorigin></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+
+    <!-- GraphiQL Core (Pinned Stable 2.4.7 from jsDelivr) -->
+    <script src="https://cdn.jsdelivr.net/npm/graphiql@2.4.7/graphiql.min.js" crossorigin></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/graphiql@2.4.7/graphiql.min.css" />
+</head>
+<body>
+<div id="graphiql"></div>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const path = params.get("path") || "/graphql";
+    const url = `${location.protocol}//${location.host}${path}`;
+
+    const defaultQuery = `# ===================================================================
+# CinePrime - Spring for GraphQL IDE (Chuyên đề Seminar J2EE)
+# Demo giải quyết triệt để lỗi N+1 Query Problem bằng @BatchMapping
+# ===================================================================
+
+query DemoBatchMappingMoviesWithShowtimes {
+  movies {
+    movieId
+    movieName
+    duration
+    status
+    showtimes {
+      showtimeId
+      showDate
+      startTime
+      format
+      price
+      roomName
+      cinemaName
+    }
+  }
+}
+
+# Hoặc thử truy vấn Sơ đồ Ghế (SeatMap):
+# query GetSeatMap {
+#   seatMap(showtimeId: 1) {
+#     roomName
+#     cinemaName
+#     basePrice
+#     seats {
+#       seatCode
+#       seatType
+#       price
+#       status
+#     }
+#   }
+# }
+`;
+
+    const xsrfToken = document.cookie.match(new RegExp('(?:^| )XSRF-TOKEN=([^;]+)'));
+    const headers = xsrfToken ? { 'X-XSRF-TOKEN': xsrfToken[1] } : {};
+
+    const fetcher = GraphiQL.createFetcher({
+        url: url,
+        headers: headers
+    });
+
+    ReactDOM.render(
+        React.createElement(GraphiQL, {
+            fetcher: fetcher,
+            defaultQuery: defaultQuery,
+            defaultVariableEditorOpen: true,
+            headerEditorEnabled: true,
+            shouldPersistHeaders: true
+        }),
+        document.getElementById('graphiql')
+    );
+</script>
+</body>
+</html>
