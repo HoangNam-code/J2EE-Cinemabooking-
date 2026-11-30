@@ -96,6 +96,7 @@ export const DashboardPage = () => {
     format: '2D',
   });
   const [submittingShowtime, setSubmittingShowtime] = useState(false);
+  const [showtimeMovieSearch, setShowtimeMovieSearch] = useState('');
 
   useEffect(() => {
     loadDashboard();
@@ -187,6 +188,23 @@ export const DashboardPage = () => {
       return matchesCategory && matchesStatus && matchesSearch;
     });
   }, [movies, selectedCategory, statusFilter, searchQuery]);
+
+  // Danh sách phim phục vụ tìm kiếm nhanh khi xếp lịch chiếu
+  const filteredShowtimeMovies = useMemo(() => {
+    const q = showtimeMovieSearch.trim().toLowerCase();
+    if (!q) return movies;
+    return movies.filter(
+      (m) =>
+        (m.movieName || '').toLowerCase().includes(q) ||
+        String(m.movieId || '').includes(q) ||
+        (Array.isArray(m.categories) && m.categories.some((c) => c.toLowerCase().includes(q))) ||
+        (m.director || '').toLowerCase().includes(q)
+    );
+  }, [movies, showtimeMovieSearch]);
+
+  const selectedShowtimeMovie = useMemo(() => {
+    return movies.find((m) => String(m.movieId) === String(newShowtime.movieId)) || null;
+  }, [movies, newShowtime.movieId]);
 
   // Phân trang
   const totalPages = Math.ceil(filteredMovies.length / itemsPerPage) || 1;
@@ -1387,20 +1405,106 @@ export const DashboardPage = () => {
 
             <form onSubmit={handleAddShowtime} className="space-y-4">
               <div>
-                <label className="block text-xs font-mono text-neutral-400 mb-1.5 uppercase">
-                  Chọn phim chiếu *
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-mono text-neutral-400 uppercase">
+                    Chọn phim chiếu *
+                  </label>
+                  <span className="text-[11px] font-mono text-neutral-500">
+                    {filteredShowtimeMovies.length}/{movies.length} phim
+                  </span>
+                </div>
+
+                {/* Ô tìm kiếm phim theo tên để xếp lịch nhanh */}
+                <div className="relative mb-2">
+                  <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="Gõ tên phim để lọc nhanh... (ví dụ: Mai, Conan, Dune...)"
+                    value={showtimeMovieSearch}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setShowtimeMovieSearch(val);
+                      const q = val.trim().toLowerCase();
+                      if (q) {
+                        const matched = movies.filter(
+                          (m) =>
+                            (m.movieName || '').toLowerCase().includes(q) ||
+                            String(m.movieId || '').includes(q) ||
+                            (Array.isArray(m.categories) && m.categories.some((c) => c.toLowerCase().includes(q)))
+                        );
+                        if (matched.length > 0 && !matched.some((m) => String(m.movieId) === String(newShowtime.movieId))) {
+                          setNewShowtime((prev) => ({ ...prev, movieId: matched[0].movieId }));
+                        }
+                      }
+                    }}
+                    className="w-full pl-9 pr-8 py-2 bg-neutral-900 border border-neutral-700/80 focus:border-amber-400 rounded-xl text-xs text-white placeholder-neutral-500 focus:outline-none transition-colors shadow-inner"
+                  />
+                  {showtimeMovieSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setShowtimeMovieSearch('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                      title="Xóa tìm kiếm"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Dropdown danh sách phim đã được lọc */}
                 <select
                   value={newShowtime.movieId}
                   onChange={(e) => setNewShowtime({ ...newShowtime, movieId: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                  className="w-full px-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400 cursor-pointer"
                 >
-                  {movies.map((m) => (
-                    <option key={m.movieId} value={m.movieId}>
-                      #{m.movieId} - {m.movieName} ({m.duration}p)
+                  {filteredShowtimeMovies.length === 0 ? (
+                    <option value="" disabled>
+                      Không tìm thấy phim nào khớp với "{showtimeMovieSearch}"
                     </option>
-                  ))}
+                  ) : (
+                    filteredShowtimeMovies.map((m) => (
+                      <option key={m.movieId} value={m.movieId}>
+                        #{m.movieId} - {m.movieName} ({m.duration}p) {m.status === 'NOW_SHOWING' ? '🟢 Đang chiếu' : '🟡 Sắp chiếu'}
+                      </option>
+                    ))
+                  )}
                 </select>
+
+                {/* Thẻ xem trước thông tin phim đã chọn */}
+                {selectedShowtimeMovie && (
+                  <div className="mt-2.5 p-3 rounded-xl bg-neutral-900/70 border border-neutral-800/80 flex items-center gap-3">
+                    <img
+                      src={selectedShowtimeMovie.posterUrl || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=300'}
+                      alt={selectedShowtimeMovie.movieName}
+                      className="w-11 h-16 rounded-lg object-cover border border-neutral-700/50 shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono font-bold text-amber-400">
+                          ID: #{selectedShowtimeMovie.movieId}
+                        </span>
+                        <span
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-semibold border ${
+                            selectedShowtimeMovie.status === 'NOW_SHOWING'
+                              ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                              : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                          }`}
+                        >
+                          {selectedShowtimeMovie.status === 'NOW_SHOWING' ? 'Đang Chiếu' : 'Sắp Chiếu'}
+                        </span>
+                      </div>
+                      <h4 className="text-sm font-bold text-white truncate mt-0.5">
+                        {selectedShowtimeMovie.movieName}
+                      </h4>
+                      <p className="text-[11px] text-neutral-400 font-mono">
+                        Thời lượng: <span className="text-neutral-200">{selectedShowtimeMovie.duration} phút</span>
+                        {selectedShowtimeMovie.categories && selectedShowtimeMovie.categories.length > 0 && (
+                          <span> · {selectedShowtimeMovie.categories.slice(0, 2).join(', ')}</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
