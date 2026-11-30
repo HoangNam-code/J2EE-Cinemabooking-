@@ -1,5 +1,6 @@
 package Ticket_Movie.demo.controller.graphql;
 
+import Ticket_Movie.demo.dto.request.MovieCreateRequest;
 import Ticket_Movie.demo.dto.response.BookingSummaryResponse;
 import Ticket_Movie.demo.dto.response.MovieDetailResponse;
 import Ticket_Movie.demo.dto.response.SeatMapResponse;
@@ -190,8 +191,27 @@ public class CinemaGraphQLController {
     }
 
     // ==========================================
-    // 5. Đơn Đặt Vé (Bookings)
+    // 5. Đơn Đặt Vé & CRUD Phim (Mutations)
     // ==========================================
+
+    @MutationMapping
+    public MovieDetailResponse createMovie(@Argument MovieCreateRequest input) {
+        log.info("[GraphQL Mutation] Tạo phim mới: {}", input.getMovieName());
+        return movieService.createMovie(input);
+    }
+
+    @MutationMapping
+    public MovieDetailResponse updateMovie(@Argument Integer id, @Argument MovieCreateRequest input) {
+        log.info("[GraphQL Mutation] Cập nhật phim ID: {}", id);
+        return movieService.updateMovie(id, input);
+    }
+
+    @MutationMapping
+    public Boolean deleteMovie(@Argument Integer id) {
+        log.info("[GraphQL Mutation] Xóa phim ID: {}", id);
+        movieService.deleteMovie(id);
+        return true;
+    }
 
     @QueryMapping
     public BookingSummaryResponse bookingSummary(@Argument Integer bookingId) {

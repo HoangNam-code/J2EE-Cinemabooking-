@@ -19,7 +19,27 @@ type Query {
     bookingSummary(bookingId: ID!): Booking
 }
 
+input MovieInput {
+    movieName: String!
+    duration: Int!
+    director: String
+    actors: String
+    description: String
+    releaseDate: String
+    endDate: String
+    posterUrl: String
+    trailerUrl: String
+    status: String
+    categoryIds: [Int]
+}
+
 type Mutation {
+    # Thêm / Sửa / Xoá phim (CRUD GraphQL Mutation)
+    createMovie(input: MovieInput!): Movie
+    updateMovie(id: ID!, input: MovieInput!): Movie
+    deleteMovie(id: ID!): Boolean
+
+    # Hủy đơn đặt vé
     cancelBooking(bookingId: ID!): Boolean
 }
 
