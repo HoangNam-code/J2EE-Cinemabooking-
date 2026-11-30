@@ -11,6 +11,7 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(of = "showtimeId")
 public class ShowtimeResponse {
     private Integer showtimeId;
     private Integer movieId;

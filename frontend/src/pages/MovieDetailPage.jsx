@@ -13,7 +13,7 @@ import {
   ArrowLeft,
   X
 } from 'lucide-react';
-import { movieApi, showtimeApi } from '../api';
+import { movieApi, showtimeApi, graphqlApi } from '../api';
 import { MovieImage } from '../components/common/MovieImage';
 
 export const MovieDetailPage = () => {
@@ -86,13 +86,32 @@ export const MovieDetailPage = () => {
     const fetchMovieAndShowtimes = async () => {
       try {
         setLoading(true);
-        const [movieData, stData] = await Promise.all([
-          movieApi.getById(id),
-          showtimeApi.getByMovie(id).catch(() => []),
-        ]);
-        setMovie(movieData);
 
-        const list = Array.isArray(stData) ? stData : [];
+        // 1. Ưu tiên nạp đồng thời Movie & Showtimes bằng GraphQL (1 round-trip duy nhất giải quyết Under-fetching)
+        let movieData = null;
+        let list = [];
+
+        try {
+          const gqlMovie = await graphqlApi.getMovieWithShowtimes(id);
+          if (gqlMovie && gqlMovie.movieName) {
+            movieData = gqlMovie;
+            list = Array.isArray(gqlMovie.showtimes) ? gqlMovie.showtimes : [];
+          }
+        } catch (gqlErr) {
+          console.warn('[GraphQL] Lỗi truy vấn GraphQL, chuyển sang REST fallback:', gqlErr);
+        }
+
+        // 2. Fallback REST nếu GraphQL chưa sẵn sàng
+        if (!movieData) {
+          const [restMovie, stData] = await Promise.all([
+            movieApi.getById(id),
+            showtimeApi.getByMovie(id).catch(() => []),
+          ]);
+          movieData = restMovie;
+          list = Array.isArray(stData) ? stData : [];
+        }
+
+        setMovie(movieData);
         setAllMovieShowtimes(list);
 
         // Auto select date: if today has showtimes, pick today; else pick earliest available date

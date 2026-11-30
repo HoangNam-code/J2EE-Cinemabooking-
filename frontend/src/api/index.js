@@ -65,7 +65,58 @@ export const aiApi = {
 };
 
 export const graphqlApi = {
-  query: (query, variables = {}) => client.post('/graphql', { query, variables }),
+  query: async (query, variables = {}) => {
+    const token = localStorage.getItem('token');
+    const headers = {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+    const response = await fetch('http://localhost:8088/graphql', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ query, variables }),
+    });
+    return response.json();
+  },
+  getMovieWithShowtimes: async (movieId) => {
+    const query = `
+      query GetMovieWithShowtimes($id: ID!) {
+        movieById(id: $id) {
+          movieId
+          movieName
+          duration
+          director
+          actors
+          description
+          releaseDate
+          endDate
+          posterUrl
+          trailerUrl
+          status
+          categories
+          showtimes {
+            showtimeId
+            movieId
+            movieName
+            roomId
+            roomName
+            roomType
+            cinemaId
+            cinemaName
+            cinemaAddress
+            showDate
+            startTime
+            endTime
+            format
+            price
+            status
+          }
+        }
+      }
+    `;
+    const res = await graphqlApi.query(query, { id: movieId });
+    return res.data?.movieById;
+  },
 };
 
 export const adminApi = {

@@ -10,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(of = "movieId")
 public class MovieDetailResponse {
     private Integer movieId;
     private String movieName;

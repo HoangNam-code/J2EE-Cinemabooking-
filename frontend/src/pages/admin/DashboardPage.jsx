@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { adminApi, movieApi, categoryApi } from '../../api';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { TicketPassModal } from '../../components/booking/TicketPassModal';
+import { SeminarGraphQLStudio } from '../../components/admin/SeminarGraphQLStudio';
 import {
   Film,
   Tag,
@@ -770,6 +771,18 @@ export const DashboardPage = () => {
           >
             <Users className="w-4 h-4" />
             <span>Phân Quyền & Người Dùng ({users.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('graphql')}
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+              activeTab === 'graphql'
+                ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30 ring-1 ring-purple-400'
+                : 'bg-purple-950/30 text-purple-300 hover:text-white hover:bg-purple-900/40 border border-purple-500/20'
+            }`}
+          >
+            <Sparkles className="w-4 h-4 text-purple-400" />
+            <span>Seminar GraphQL Studio</span>
           </button>
         </div>
 
@@ -2116,6 +2129,11 @@ export const DashboardPage = () => {
             </div>
           </div>
         )}
+
+        {/* ======================================================== */}
+        {/* TAB 7: SEMINAR GRAPHQL STUDIO (J2EE DEMO)                */}
+        {/* ======================================================== */}
+        {activeTab === 'graphql' && <SeminarGraphQLStudio />}
 
       </div>
 

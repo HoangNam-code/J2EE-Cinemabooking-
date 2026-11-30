@@ -8,6 +8,7 @@ type Query {
 
     # Truy vấn suất chiếu & sơ đồ ghế
     showtimesByMovie(movieId: ID!, date: String): [Showtime]
+    showtimesByDate(date: String!): [Showtime]
     showtimeById(id: ID!): Showtime
     seatMap(showtimeId: ID!): SeatMap
 
@@ -35,6 +36,7 @@ type Movie {
     description: String
     status: String
     categories: [String]
+    showtimes: [Showtime]
 }
 
 type Showtime {
@@ -54,6 +56,7 @@ type Showtime {
     format: String
     price: Float
     status: String
+    movie: Movie
 }
 
 type SeatMap {
