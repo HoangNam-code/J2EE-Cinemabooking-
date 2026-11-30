@@ -15,7 +15,7 @@ import {
   MapPin, 
   Armchair 
 } from 'lucide-react';
-import { foodApi, bookingApi } from '../api';
+import { graphqlApi, bookingApi } from '../api';
 import { MovieImage } from '../components/common/MovieImage';
 
 export const BookingComboPage = () => {
@@ -60,7 +60,7 @@ export const BookingComboPage = () => {
   const loadFoods = async () => {
     try {
       setLoading(true);
-      const data = await foodApi.getAll();
+      const data = await graphqlApi.foods();
       setFoods(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Error loading foods:', err);

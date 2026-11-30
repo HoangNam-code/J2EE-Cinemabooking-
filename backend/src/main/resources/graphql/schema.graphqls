@@ -13,13 +13,6 @@ type Query {
 
     # Truy vấn bắp nước & dịch vụ
     foods: [Food]
-
-    # Truy vấn đơn đặt vé
-    bookingSummary(bookingId: ID!): Booking
-}
-
-type Mutation {
-    cancelBooking(bookingId: ID!): Boolean
 }
 
 type Movie {
@@ -84,43 +77,4 @@ type Food {
     price: Float!
     imageUrl: String
     status: String
-}
-
-type Booking {
-    bookingId: ID!
-    bookingRef: String
-    userId: ID
-    showtimeId: ID
-    movieName: String
-    posterUrl: String
-    cinemaName: String
-    roomName: String
-    showDate: String
-    startTime: String
-    format: String
-    ticketSubtotal: Float
-    foodSubtotal: Float
-    discountAmount: Float
-    totalAmount: Float!
-    status: String
-    remainingSeconds: Int
-    tickets: [TicketItem]
-    foods: [BookingFoodItem]
-}
-
-type TicketItem {
-    ticketId: ID!
-    seatId: ID
-    seatCode: String
-    seatType: String
-    price: Float
-    qrCode: String
-}
-
-type BookingFoodItem {
-    foodId: ID!
-    foodName: String
-    quantity: Int
-    price: Float
-    subtotal: Float
 }

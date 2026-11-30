@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Film, Search, X } from 'lucide-react';
-import { movieApi, showtimeApi } from '../api';
+import { graphqlApi } from '../api';
 import { HeroBanner } from '../components/home/HeroBanner';
 import { FormatsShowcase } from '../components/home/FormatsShowcase';
 import { MovieCard } from '../components/movie/MovieCard';
@@ -33,7 +33,7 @@ export const HomePage = () => {
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const data = await movieApi.getAll();
+      const data = await graphqlApi.movies();
       const movieList = Array.isArray(data) ? data : [];
       setAllMovies(movieList);
 
@@ -41,7 +41,7 @@ export const HomePage = () => {
       const firstNowShowing = movieList.find((m) => m.status === 'NOW_SHOWING');
       if (firstNowShowing) {
         try {
-          const stData = await showtimeApi.getByMovie(firstNowShowing.movieId);
+          const stData = await graphqlApi.showtimesByMovie(firstNowShowing.movieId);
           setFeaturedShowtimes(Array.isArray(stData) ? stData : []);
         } catch (stErr) {
           console.warn('Could not load showtimes for featured movie:', stErr);
@@ -97,7 +97,7 @@ export const HomePage = () => {
 
   const handleHeroBookNow = (targetId) => {
     // If showtimeId is provided, navigate to seat selection, else movie details
-    if (typeof targetId === 'number' && featuredShowtimes.some((st) => st.showtimeId === targetId)) {
+    if (targetId != null && featuredShowtimes.some((st) => String(st.showtimeId) === String(targetId))) {
       navigate(`/booking/${targetId}/seats`);
     } else if (featuredMovie?.movieId) {
       navigate(`/movie/${featuredMovie.movieId}`);

@@ -13,7 +13,7 @@ import {
   ArrowLeft,
   X
 } from 'lucide-react';
-import { movieApi, showtimeApi } from '../api';
+import { graphqlApi } from '../api';
 import { MovieImage } from '../components/common/MovieImage';
 
 export const MovieDetailPage = () => {
@@ -87,8 +87,8 @@ export const MovieDetailPage = () => {
       try {
         setLoading(true);
         const [movieData, stData] = await Promise.all([
-          movieApi.getById(id),
-          showtimeApi.getByMovie(id).catch(() => []),
+          graphqlApi.movieById(id),
+          graphqlApi.showtimesByMovie(id).catch(() => []),
         ]);
         setMovie(movieData);
 
@@ -124,7 +124,7 @@ export const MovieDetailPage = () => {
       if (!id || !selectedDate) return;
       try {
         setLoadingShowtimes(true);
-        const data = await showtimeApi.getByMovie(id, selectedDate);
+        const data = await graphqlApi.showtimesByMovie(id, selectedDate);
         setShowtimes(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error('Error fetching showtimes:', err);

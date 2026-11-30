@@ -1,20 +1,18 @@
 package Ticket_Movie.demo.controller.graphql;
 
-import Ticket_Movie.demo.dto.response.BookingSummaryResponse;
 import Ticket_Movie.demo.dto.response.MovieDetailResponse;
 import Ticket_Movie.demo.dto.response.SeatMapResponse;
 import Ticket_Movie.demo.dto.response.ShowtimeResponse;
 import Ticket_Movie.demo.entity.Food;
 import Ticket_Movie.demo.repository.FoodRepository;
-import Ticket_Movie.demo.service.BookingService;
 import Ticket_Movie.demo.service.MovieService;
 import Ticket_Movie.demo.service.SeatService;
 import Ticket_Movie.demo.service.ShowtimeService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.graphql.data.method.annotation.Argument;
-import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
 import java.time.LocalDate;
@@ -33,7 +31,6 @@ public class CinemaGraphQLController {
     private final MovieService movieService;
     private final ShowtimeService showtimeService;
     private final SeatService seatService;
-    private final BookingService bookingService;
     private final FoodRepository foodRepository;
 
     // ==========================================
@@ -58,6 +55,16 @@ public class CinemaGraphQLController {
     @QueryMapping
     public MovieDetailResponse movieById(@Argument Integer id) {
         return movieService.getMovieById(id);
+    }
+
+    @SchemaMapping(typeName = "Movie", field = "releaseDate")
+    public String movieReleaseDate(MovieDetailResponse movie) {
+        return movie.getReleaseDate() == null ? null : movie.getReleaseDate().toString();
+    }
+
+    @SchemaMapping(typeName = "Movie", field = "endDate")
+    public String movieEndDate(MovieDetailResponse movie) {
+        return movie.getEndDate() == null ? null : movie.getEndDate().toString();
     }
 
     @QueryMapping
@@ -87,6 +94,21 @@ public class CinemaGraphQLController {
         return showtimeService.getShowtimeResponseById(id);
     }
 
+    @SchemaMapping(typeName = "Showtime", field = "showDate")
+    public String showtimeDate(ShowtimeResponse showtime) {
+        return showtime.getShowDate() == null ? null : showtime.getShowDate().toString();
+    }
+
+    @SchemaMapping(typeName = "Showtime", field = "startTime")
+    public String showtimeStartTime(ShowtimeResponse showtime) {
+        return showtime.getStartTime() == null ? null : showtime.getStartTime().toString();
+    }
+
+    @SchemaMapping(typeName = "Showtime", field = "endTime")
+    public String showtimeEndTime(ShowtimeResponse showtime) {
+        return showtime.getEndTime() == null ? null : showtime.getEndTime().toString();
+    }
+
     @QueryMapping
     public SeatMapResponse seatMap(@Argument Integer showtimeId) {
         return seatService.getSeatMapForShowtime(showtimeId);
@@ -101,24 +123,4 @@ public class CinemaGraphQLController {
         return foodRepository.findByStatus(Food.Status.ACTIVE);
     }
 
-    // ==========================================
-    // 4. Đơn Đặt Vé (Bookings)
-    // ==========================================
-
-    @QueryMapping
-    public BookingSummaryResponse bookingSummary(@Argument Integer bookingId) {
-        return bookingService.getBookingSummary(bookingId);
-    }
-
-    @MutationMapping
-    public Boolean cancelBooking(@Argument Integer bookingId) {
-        try {
-            // Hủy đơn đặt vé thông qua bookingService
-            bookingService.cancelBooking(bookingId, null);
-            return true;
-        } catch (Exception e) {
-            log.error("Lỗi hủy đơn vé qua GraphQL mutation: {}", e.getMessage());
-            return false;
-        }
-    }
 }

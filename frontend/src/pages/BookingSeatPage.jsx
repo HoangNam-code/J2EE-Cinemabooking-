@@ -11,7 +11,7 @@ import {
   ChevronRight,
   Armchair
 } from 'lucide-react';
-import { showtimeApi } from '../api';
+import { graphqlApi } from '../api';
 import { SeatMap, SeatLegend } from '../components/booking/SeatMap';
 import { useAuth } from '../store/AuthContext';
 
@@ -34,7 +34,7 @@ export const BookingSeatPage = () => {
       if (isManual) setRefreshing(true);
       else setLoading(true);
 
-      const data = await showtimeApi.getSeatMap(showtimeId);
+      const data = await graphqlApi.seatMap(showtimeId);
       setSeatMapData(data);
       if (isManual) {
         toast.success('Đã cập nhật lại sơ đồ ghế!');

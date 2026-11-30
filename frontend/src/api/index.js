@@ -1,4 +1,4 @@
-import client from './axiosClient';
+import client, { request, SERVER_URL } from './axiosClient';
 
 export const authApi = {
   login: (data) => client.post('/auth/login', data),
@@ -63,8 +63,75 @@ export const aiApi = {
   chat: (message) => client.post('/ai/chat', { message }),
 };
 
+const queryGraphQL = async (query, variables = {}) => {
+  const response = await request(
+    '/graphql',
+    { method: 'POST', body: JSON.stringify({ query, variables }) },
+    { unwrap: false, baseUrl: SERVER_URL }
+  );
+  if (response.errors?.length) {
+    throw new Error(response.errors.map((error) => error.message).join('; '));
+  }
+  if (!response.data) {
+    throw new Error('Phản hồi GraphQL không có dữ liệu.');
+  }
+  return response.data;
+};
+
 export const graphqlApi = {
-  query: (query, variables = {}) => client.post('/graphql', { query, variables }),
+  query: queryGraphQL,
+  async movies() {
+    const data = await queryGraphQL(`
+      query Movies {
+        movies {
+          movieId movieName duration releaseDate endDate posterUrl trailerUrl
+          director actors description status categories
+        }
+      }
+    `);
+    return data.movies;
+  },
+  async movieById(id) {
+    const data = await queryGraphQL(`
+      query MovieById($id: ID!) {
+        movieById(id: $id) {
+          movieId movieName duration releaseDate endDate posterUrl trailerUrl
+          director actors description status categories
+        }
+      }
+    `, { id });
+    return data.movieById;
+  },
+  async showtimesByMovie(movieId, date) {
+    const data = await queryGraphQL(`
+      query ShowtimesByMovie($movieId: ID!, $date: String) {
+        showtimesByMovie(movieId: $movieId, date: $date) {
+          showtimeId movieId movieName posterUrl roomId roomName roomType
+          cinemaId cinemaName cinemaAddress showDate startTime endTime format price status
+        }
+      }
+    `, { movieId, date: date || null });
+    return data.showtimesByMovie;
+  },
+  async seatMap(showtimeId) {
+    const data = await queryGraphQL(`
+      query SeatMap($showtimeId: ID!) {
+        seatMap(showtimeId: $showtimeId) {
+          roomId roomName roomType cinemaId cinemaName showtimeId basePrice
+          seats { seatId seatCode rowName seatNumber seatType price status }
+        }
+      }
+    `, { showtimeId });
+    return data.seatMap;
+  },
+  async foods() {
+    const data = await queryGraphQL(`
+      query Foods {
+        foods { foodId foodName description price imageUrl status }
+      }
+    `);
+    return data.foods;
+  },
 };
 
 export const adminApi = {

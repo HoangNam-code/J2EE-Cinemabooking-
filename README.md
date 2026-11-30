@@ -97,12 +97,30 @@ Hệ thống có sẵn các tài khoản demo để thầy cô và người dùn
 ### 3. Khởi chạy Backend (Spring Boot)
 ```bash
 cd backend
-# Cấu hình lại mật khẩu MySQL (nếu có) tại src/main/resources/application.properties
+# Khai báo DB_USERNAME và DB_PASSWORD trong file .env ở thư mục gốc nếu MySQL yêu cầu mật khẩu
 ./mvnw spring-boot:run
 ```
 - **RESTful API Base:** `http://localhost:8088/api/v1`
 - **Swagger OpenAPI Docs:** `http://localhost:8088/swagger-ui.html`
 - **Seminar GraphiQL IDE:** `http://localhost:8088/graphiql`
+
+---
+
+### GraphQL API
+Các màn hình đọc danh mục phim, suất chiếu, sơ đồ ghế và thực đơn gọi GraphQL tại `http://localhost:8088/graphql`. Có thể thử truy vấn trong GraphiQL:
+
+```graphql
+query {
+  movies {
+    movieId
+    movieName
+    status
+    categories
+  }
+}
+```
+
+GraphQL hiện dành cho truy vấn dữ liệu hiển thị. Các thao tác đăng nhập, giữ/hủy ghế, đặt vé và thanh toán tiếp tục dùng REST để giữ nguyên xác thực và luồng giao dịch.
 
 ---
 

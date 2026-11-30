@@ -17,7 +17,7 @@ public class QRCodeGenerator {
             BitMatrix bitMatix = qrCodeWriter.encode(text, BarcodeFormat.QR_CODE, with,height);
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             MatrixToImageWriter.writeToStream(bitMatix,"PNG",byteArrayOutputStream);
-            return byteArrayOutputStream.toByteArray()
+            return byteArrayOutputStream.toByteArray();
         }
         catch(Exception e) {
             e.printStackTrace();
