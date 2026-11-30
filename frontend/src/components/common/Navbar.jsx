@@ -116,17 +116,6 @@ export const Navbar = () => {
               <span>Quản Trị</span>
             </NavLink>
           )}
-
-          {/* Seminar Demo: GraphQL IDE */}
-          <a
-            href="http://localhost:8088/graphiql"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-md bg-purple-950/60 border border-purple-500/40 text-[11px] font-mono text-purple-300 hover:text-white hover:border-purple-400 transition-colors"
-            title="Mở giao diện GraphiQL IDE để demo seminar Spring for GraphQL"
-          >
-            <span>GraphQL IDE</span>
-          </a>
         </nav>
 
         {/* Right Action Bar */}
