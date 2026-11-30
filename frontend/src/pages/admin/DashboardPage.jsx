@@ -91,7 +91,7 @@ export const DashboardPage = () => {
     movieId: '',
     roomId: 1,
     showDate: new Date().toISOString().split('T')[0],
-    startTime: '19:00:00',
+    startTime: '19:00',
     price: 90000,
     format: '2D',
   });
@@ -454,11 +454,15 @@ export const DashboardPage = () => {
     e.preventDefault();
     try {
       setSubmittingShowtime(true);
+      const formattedStartTime = newShowtime.startTime
+        ? (newShowtime.startTime.length === 5 ? `${newShowtime.startTime}:00` : newShowtime.startTime)
+        : '19:00:00';
+
       await adminApi.createShowtime({
         movieId: Number(newShowtime.movieId),
         roomId: Number(newShowtime.roomId),
         showDate: newShowtime.showDate,
-        startTime: newShowtime.startTime,
+        startTime: formattedStartTime,
         price: Number(newShowtime.price),
         format: newShowtime.format,
       });
@@ -1549,9 +1553,10 @@ export const DashboardPage = () => {
                   <input
                     type="date"
                     required
+                    style={{ colorScheme: 'dark' }}
                     value={newShowtime.showDate}
                     onChange={(e) => setNewShowtime({ ...newShowtime, showDate: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400 font-mono"
                   />
                 </div>
 
@@ -1562,11 +1567,29 @@ export const DashboardPage = () => {
                   <input
                     type="time"
                     required
-                    step="1"
+                    style={{ colorScheme: 'dark' }}
                     value={newShowtime.startTime}
                     onChange={(e) => setNewShowtime({ ...newShowtime, startTime: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400"
+                    className="w-full px-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400 font-mono text-center tracking-wider text-base font-bold"
                   />
+                  {/* Các mốc giờ chiếu phổ biến tại rạp */}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                    <span className="text-[10px] text-neutral-500 font-mono">Gợi ý nhanh:</span>
+                    {['09:30', '13:00', '15:30', '18:00', '19:30', '21:00', '22:30'].map((timeSlot) => (
+                      <button
+                        key={timeSlot}
+                        type="button"
+                        onClick={() => setNewShowtime({ ...newShowtime, startTime: timeSlot })}
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors cursor-pointer border ${
+                          newShowtime.startTime?.substring(0, 5) === timeSlot
+                            ? 'bg-amber-400 text-neutral-950 font-bold border-amber-400'
+                            : 'bg-neutral-800 text-neutral-300 hover:text-white border-neutral-700 hover:border-neutral-600'
+                        }`}
+                      >
+                        {timeSlot}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
