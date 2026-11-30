@@ -115,19 +115,32 @@ INSERT INTO `showtimes` (`ShowtimeID`, `MovieID`, `RoomID`, `ShowDate`, `StartTi
 ON DUPLICATE KEY UPDATE `Price`=VALUES(`Price`);
 
 -- --------------------------------------------------------
--- 9. Dữ liệu mẫu foods
+-- 9. Dữ liệu mẫu foods (Bắp nước, Combo, Đồ ăn vặt, Thức uống)
 -- --------------------------------------------------------
 INSERT INTO `foods` (`FoodID`, `FoodName`, `Description`, `Price`, `ImageURL`, `Status`) VALUES
 (1, 'Bắp rang bơ Caramel hảo hạng (L)', 'Bắp nổ nóng giòn phủ lớp sốt caramel thơm ngọt đậm đà', 65000.00, 'https://images.unsplash.com/photo-1585647347384-2593bc35786b?w=400', 'ACTIVE'),
 (2, 'Coca Cola Zero / Regular (L)', 'Nước giải khát có ga mát lạnh sảng khoái ly 32oz', 35000.00, 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400', 'ACTIVE'),
 (3, 'Combo Đôi Hoàn Hảo (1 Bắp + 2 Nước)', '1 bắp lớn tùy chọn vị Caramel/Phô mai + 2 nước ngọt 32oz', 119000.00, 'https://images.unsplash.com/photo-1572177812156-58036aae439c?w=400', 'ACTIVE'),
-(4, 'Snack Khoai tây chiên giòn sốt BBQ', 'Khoai tây thái lát sấy giòn rụm hương vị thịt nướng BBQ', 45000.00, 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400', 'ACTIVE')
-ON DUPLICATE KEY UPDATE `FoodName`=VALUES(`FoodName`);
+(4, 'Snack Khoai tây chiên giòn sốt BBQ', 'Khoai tây thái lát sấy giòn rụm hương vị thịt nướng BBQ', 45000.00, 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=400', 'ACTIVE'),
+(5, 'Combo Solo Tiết Kiệm (1 Bắp + 1 Nước)', '1 bắp vừa vị bơ truyền thống hoặc Caramel + 1 nước ngọt 22oz', 89000.00, 'https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=400', 'ACTIVE'),
+(6, 'Combo Gia Đình / Nhóm Bạn (2 Bắp + 4 Nước)', '2 bắp lớn tùy chọn 2 vị Caramel & Phô mai + 4 nước ngọt 32oz', 219000.00, 'https://images.unsplash.com/photo-1505686994434-e3cc5abf1330?w=400', 'ACTIVE'),
+(7, 'Bắp Phô Mai Cheddar Siêu Béo (L)', 'Bắp nổ giòn phủ bột phô mai Cheddar nhập khẩu thơm ngậy', 70000.00, 'https://images.unsplash.com/photo-1585647347484-22b5b2667a63?w=400', 'ACTIVE'),
+(8, 'Xúc Xích Nướng Phô Mai Tan Chảy', '2 cây xúc xích Đức nướng nóng hổi kèm sốt phô mai và tương ớt', 55000.00, 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?w=400', 'ACTIVE'),
+(9, 'Khoai Tây Lắc Phô Mai / Rong Biển', 'Khoai tây chiên giòn rụm lắc bột phô mai hoặc rong biển Nhật', 49000.00, 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400', 'ACTIVE'),
+(10, 'Trà Đào Cam Sả Mát Lạnh (L)', 'Trà đào thanh mát kèm lát cam vàng tươi và sả thơm dịu', 45000.00, 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400', 'ACTIVE'),
+(11, 'Trà Sữa Trân Châu Đường Đen (L)', 'Trà sữa béo mịn kết hợp trân châu đường đen dẻo dai', 55000.00, 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=400', 'ACTIVE'),
+(12, 'Nước Suối Tinh Khiết Dasani (500ml)', 'Nước khoáng tinh khiết đóng chai ướp lạnh', 20000.00, 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400', 'ACTIVE')
+ON DUPLICATE KEY UPDATE `FoodName`=VALUES(`FoodName`), `Description`=VALUES(`Description`), `Price`=VALUES(`Price`);
 
 -- --------------------------------------------------------
--- 10. Dữ liệu mẫu promotions
+-- 10. Dữ liệu mẫu promotions (7 Mã khuyến mãi giảm giá)
 -- --------------------------------------------------------
 INSERT INTO `promotions` (`PromotionID`, `PromotionCode`, `PromotionName`, `DiscountType`, `DiscountValue`, `StartDate`, `EndDate`, `MinAmount`, `Status`) VALUES
-(1, 'WELCOME10', 'Giảm 10% cho khách hàng mới', 'PERCENT', 10.00, '2026-01-01', '2026-12-31', 50000.00, 'ACTIVE'),
-(2, 'CINE50K', 'Giảm 50.000đ cho đơn từ 250k', 'FIXED', 50000.00, '2026-01-01', '2026-12-31', 250000.00, 'ACTIVE')
-ON DUPLICATE KEY UPDATE `PromotionName`=VALUES(`PromotionName`);
+(1, 'WELCOME10', 'Giảm 10% cho khách hàng mới', 'PERCENT', 10.00, '2026-01-01', '2027-12-31', 50000.00, 'ACTIVE'),
+(2, 'CINE50K', 'Giảm 50.000đ cho đơn từ 250k', 'FIXED', 50000.00, '2026-01-01', '2027-12-31', 250000.00, 'ACTIVE'),
+(3, 'IMAX20', 'Giảm 20% trải nghiệm phòng chiếu IMAX & Dolby', 'PERCENT', 20.00, '2026-01-01', '2027-12-31', 150000.00, 'ACTIVE'),
+(4, 'STUDENT15', 'Ưu đãi Học sinh - Sinh viên giảm 15%', 'PERCENT', 15.00, '2026-01-01', '2027-12-31', 80000.00, 'ACTIVE'),
+(5, 'COMBO30K', 'Giảm 30.000đ khi đặt vé kèm Combo Bắp Nước', 'FIXED', 30000.00, '2026-01-01', '2027-12-31', 180000.00, 'ACTIVE'),
+(6, 'COUPLE40K', 'Ưu đãi Hẹn Hò giảm 40.000đ cho đơn từ 200k', 'FIXED', 40000.00, '2026-01-01', '2027-12-31', 200000.00, 'ACTIVE'),
+(7, 'CINEVIP100K', 'Siêu ưu đãi VIP giảm 100.000đ cho đơn từ 500k', 'FIXED', 100000.00, '2026-01-01', '2027-12-31', 500000.00, 'ACTIVE')
+ON DUPLICATE KEY UPDATE `PromotionName`=VALUES(`PromotionName`), `DiscountValue`=VALUES(`DiscountValue`), `EndDate`=VALUES(`EndDate`), `MinAmount`=VALUES(`MinAmount`);
