@@ -22,7 +22,7 @@ WORKDIR /app
 RUN apk add --no-cache curl tzdata
 ENV TZ=Asia/Ho_Chi_Minh
 
-COPY --from=builder /app/target/cinemabooking-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=builder /app/target/demo-0.0.1-SNAPSHOT.jar app.jar
 
 EXPOSE 8088
 ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]

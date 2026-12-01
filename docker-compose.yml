@@ -14,7 +14,7 @@ services:
       MYSQL_ROOT_HOST: "%"
       TZ: Asia/Ho_Chi_Minh
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database/cinemabooking_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
