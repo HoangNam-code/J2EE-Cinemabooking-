@@ -94,6 +94,156 @@ const PRESET_QUERIES = [
   },
 ];
 
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const ResultTable = ({ rows }) => {
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row || {})))];
+
+  if (rows.length === 0) {
+    return <p className="px-4 py-3 text-sm text-neutral-500">Không có dữ liệu.</p>;
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-max border-collapse text-left text-xs">
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th
+                key={column}
+                className="border-b border-neutral-700 bg-neutral-900 px-3 py-2 font-semibold text-purple-300"
+              >
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, rowIndex) => (
+            <tr key={row?.id || row?.movieId || row?.showtimeId || rowIndex} className="even:bg-neutral-900/50">
+              {columns.map((column) => (
+                <td key={column} className="max-w-[360px] border-b border-neutral-800 px-3 py-2 align-top text-neutral-200">
+                  <ResultValue value={row?.[column]} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+const KeyValueTable = ({ value }) => (
+  <div className="overflow-x-auto">
+    <table className="w-full border-collapse text-left text-xs">
+      <tbody>
+        {Object.entries(value).map(([key, fieldValue]) => (
+          <tr key={key} className="border-b border-neutral-800 last:border-0">
+            <th className="w-1/3 px-3 py-2 align-top font-semibold text-purple-300">{key}</th>
+            <td className="px-3 py-2 align-top text-neutral-200">
+              <ResultValue value={fieldValue} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
+const ResultValue = ({ value }) => {
+  if (value === null || value === undefined) {
+    return <span className="text-neutral-500">—</span>;
+  }
+
+  if (Array.isArray(value)) {
+    if (value.length > 0 && value.every(isRecord)) {
+      return (
+        <details className="min-w-[180px]">
+          <summary className="cursor-pointer select-none text-purple-300 hover:text-purple-200">
+            Xem {value.length} mục
+          </summary>
+          <div className="mt-2 max-h-64 overflow-auto rounded-lg border border-neutral-800">
+            <ResultTable rows={value} />
+          </div>
+        </details>
+      );
+    }
+
+    return value.length ? value.join(', ') : <span className="text-neutral-500">—</span>;
+  }
+
+  if (isRecord(value)) {
+    return (
+      <details className="min-w-[180px]">
+        <summary className="cursor-pointer select-none text-purple-300 hover:text-purple-200">Xem chi tiết</summary>
+        <div className="mt-2 rounded-lg border border-neutral-800">
+          <KeyValueTable value={value} />
+        </div>
+      </details>
+    );
+  }
+
+  if (typeof value === 'boolean') {
+    return value ? 'Có' : 'Không';
+  }
+
+  return String(value);
+};
+
+const GraphQLResults = ({ response }) => {
+  const data = response?.data;
+  const errors = response?.errors || [];
+
+  return (
+    <div className="space-y-4">
+      {errors.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-red-500/30 bg-red-950/20 p-4">
+          <h4 className="flex items-center gap-2 text-sm font-bold text-red-300">
+            <AlertTriangle className="h-4 w-4" />
+            GraphQL trả về {errors.length} lỗi
+          </h4>
+          {errors.map((error, index) => (
+            <div key={`${error.message}-${index}`} className="text-xs text-red-200">
+              <p>{error.message}</p>
+              {error.extensions?.errorCode && (
+                <p className="mt-1 text-red-300/80">
+                  Mã lỗi: {error.extensions.errorCode}
+                  {error.extensions.status ? ` · HTTP ${error.extensions.status}` : ''}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {isRecord(data) && Object.entries(data).map(([field, value]) => (
+        <section key={field} className="overflow-hidden rounded-xl border border-neutral-800">
+          <h4 className="border-b border-neutral-800 bg-neutral-900 px-4 py-2 text-xs font-bold uppercase tracking-wide text-neutral-300">
+            {field}
+            {Array.isArray(value) && <span className="ml-2 text-neutral-500">({value.length} dòng)</span>}
+          </h4>
+          {Array.isArray(value) ? (
+            value.length > 0 && value.every(isRecord) ? (
+              <ResultTable rows={value} />
+            ) : (
+              <KeyValueTable value={{ kết_quả: value }} />
+            )
+          ) : isRecord(value) ? (
+            <KeyValueTable value={value} />
+          ) : (
+            <div className="px-4 py-3 text-sm text-neutral-200">{String(value ?? '—')}</div>
+          )}
+        </section>
+      ))}
+
+      {!data && errors.length === 0 && (
+        <p className="text-sm text-neutral-500">Truy vấn không trả về dữ liệu.</p>
+      )}
+    </div>
+  );
+};
+
 export const SeminarGraphQLStudio = () => {
   const [selectedPreset, setSelectedPreset] = useState(PRESET_QUERIES[0].id);
   const [queryText, setQueryText] = useState(PRESET_QUERIES[0].query);
@@ -316,7 +466,7 @@ export const SeminarGraphQLStudio = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <span className="font-mono text-xs font-bold uppercase tracking-wider text-neutral-300">
-                Kết Quả Phản Hồi (JSON Response)
+                Bảng Kết Quả
               </span>
               {latency !== null && (
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[11px] font-mono flex items-center gap-1">
@@ -324,14 +474,6 @@ export const SeminarGraphQLStudio = () => {
                 </span>
               )}
             </div>
-            {response && (
-              <button
-                onClick={() => copyToClipboard(JSON.stringify(response, null, 2))}
-                className="text-xs text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
-              >
-                <Copy className="w-3.5 h-3.5" /> Sao chép JSON
-              </button>
-            )}
           </div>
 
           <div className="flex-1 min-h-[350px] bg-neutral-950 border border-neutral-800 rounded-xl p-4 overflow-auto font-mono text-xs text-neutral-300 leading-relaxed">
@@ -341,7 +483,7 @@ export const SeminarGraphQLStudio = () => {
                 <span>Đang gửi truy vấn tới Spring for GraphQL...</span>
               </div>
             ) : response ? (
-              <pre className="whitespace-pre-wrap">{JSON.stringify(response, null, 2)}</pre>
+              <GraphQLResults response={response} />
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-neutral-500 space-y-2 py-16 text-center">
                 <Database className="w-8 h-8 text-neutral-600" />
