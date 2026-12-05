@@ -75,7 +75,8 @@ export const graphqlApi = {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
-    const response = await fetch('http://localhost:8088/graphql', {
+    const apiOrigin = (import.meta.env.VITE_API_ORIGIN || 'http://localhost:8088').replace(/\/+$/, '');
+    const response = await fetch(`${apiOrigin}/graphql`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ query, variables }),

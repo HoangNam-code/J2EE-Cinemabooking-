@@ -1,4 +1,5 @@
-const BASE_URL = 'http://localhost:8088/api/v1';
+const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || 'http://localhost:8088').replace(/\/+$/, '');
+const BASE_URL = `${API_ORIGIN}/api/v1`;
 
 export const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('token');

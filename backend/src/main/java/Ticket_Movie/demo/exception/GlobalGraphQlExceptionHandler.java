@@ -5,6 +5,8 @@ import graphql.schema.DataFetchingEnvironment;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.graphql.data.method.annotation.GraphQlExceptionHandler;
 import org.springframework.graphql.execution.ErrorType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 
 import java.time.Instant;
@@ -99,6 +101,46 @@ public class GlobalGraphQlExceptionHandler {
         return GraphQLError.newError()
                 .errorType(ErrorType.BAD_REQUEST)
                 .message(ex.getMessage())
+                .path(env.getExecutionStepInfo().getPath())
+                .location(env.getField().getSourceLocation())
+                .extensions(extensions)
+                .build();
+    }
+
+    @GraphQlExceptionHandler(AccessDeniedException.class)
+    public GraphQLError handleAccessDeniedException(
+            AccessDeniedException ex,
+            DataFetchingEnvironment env
+    ) {
+        log.warn("GraphQL AccessDenied: {}", ex.getMessage());
+        Map<String, Object> extensions = new LinkedHashMap<>();
+        extensions.put("errorCode", "ACCESS_DENIED");
+        extensions.put("status", 403);
+        extensions.put("timestamp", Instant.now().toString());
+
+        return GraphQLError.newError()
+                .errorType(ErrorType.FORBIDDEN)
+                .message("Bạn không có quyền thực hiện thao tác này (yêu cầu đăng nhập hoặc quyền ADMIN).")
+                .path(env.getExecutionStepInfo().getPath())
+                .location(env.getField().getSourceLocation())
+                .extensions(extensions)
+                .build();
+    }
+
+    @GraphQlExceptionHandler(AuthenticationException.class)
+    public GraphQLError handleAuthenticationException(
+            AuthenticationException ex,
+            DataFetchingEnvironment env
+    ) {
+        log.warn("GraphQL Unauthorized: {}", ex.getMessage());
+        Map<String, Object> extensions = new LinkedHashMap<>();
+        extensions.put("errorCode", "UNAUTHORIZED");
+        extensions.put("status", 401);
+        extensions.put("timestamp", Instant.now().toString());
+
+        return GraphQLError.newError()
+                .errorType(ErrorType.UNAUTHORIZED)
+                .message("Vui lòng đăng nhập để thực hiện thao tác này.")
                 .path(env.getExecutionStepInfo().getPath())
                 .location(env.getField().getSourceLocation())
                 .extensions(extensions)

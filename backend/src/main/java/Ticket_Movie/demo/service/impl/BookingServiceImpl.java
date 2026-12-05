@@ -34,7 +34,7 @@ public class BookingServiceImpl implements BookingService {
     private final Ticket_Movie.demo.service.EmailService emailService;
 
     @Override
-    @Transactional(isolation = Isolation.SERIALIZABLE)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public BookingSummaryResponse createHoldBooking(BookingCreateRequest request, User user) {
         Showtime showtime = showtimeRepository.findById(request.getShowtimeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy suất chiếu ID: " + request.getShowtimeId()));
@@ -43,9 +43,10 @@ public class BookingServiceImpl implements BookingService {
             throw new AppException(400, "Suất chiếu này đã hủy hoặc không còn nhận đặt vé");
         }
 
-        // Lấy danh sách ghế khách chọn
-        List<Seat> seats = seatRepository.findBySeatIdIn(request.getSeatIds());
-        if (seats.size() != request.getSeatIds().size()) {
+        // Chuẩn hóa danh sách ghế (loại bỏ trùng lặp) & khóa bi quan theo thứ tự ID tăng dần chống Double Booking / Deadlock
+        Set<Integer> uniqueSeatIds = new LinkedHashSet<>(request.getSeatIds());
+        List<Seat> seats = seatRepository.findBySeatIdInWithLock(uniqueSeatIds);
+        if (seats.size() != uniqueSeatIds.size()) {
             throw new AppException(400, "Một số ghế không tồn tại");
         }
 

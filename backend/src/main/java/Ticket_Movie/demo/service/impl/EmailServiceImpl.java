@@ -5,6 +5,7 @@ import Ticket_Movie.demo.entity.BookingFood;
 import Ticket_Movie.demo.entity.Payment;
 import Ticket_Movie.demo.entity.Showtime;
 import Ticket_Movie.demo.entity.Ticket;
+import Ticket_Movie.demo.exception.AppException;
 import Ticket_Movie.demo.repository.PaymentRepository;
 import Ticket_Movie.demo.service.EmailService;
 import jakarta.mail.internet.MimeMessage;
@@ -406,19 +407,20 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendRegistrationOtpEmail(String toEmail, String otp, String fullName) {
-        CompletableFuture.runAsync(() -> {
-            try {
-                if (toEmail == null || toEmail.trim().isEmpty()) return;
+        if (toEmail == null || toEmail.trim().isEmpty()) {
+            throw new AppException(400, "Địa chỉ email không hợp lệ");
+        }
 
-                MimeMessage message = mailSender.createMimeMessage();
-                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-                helper.setFrom(fromEmail, "CinePrime Cinema");
-                helper.setTo(toEmail.trim());
-                helper.setSubject("🔐 [CinePrime] Mã xác thực đăng ký tài khoản: " + otp);
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(fromEmail, "CinePrime Cinema");
+            helper.setTo(toEmail.trim());
+            helper.setSubject("🔐 [CinePrime] Mã xác thực đăng ký tài khoản: " + otp);
 
-                String displayName = (fullName != null && !fullName.trim().isEmpty()) ? fullName : "Quý khách";
+            String displayName = (fullName != null && !fullName.trim().isEmpty()) ? fullName : "Quý khách";
 
-                String html = """
+            String html = """
                     <!DOCTYPE html>
                     <html lang="vi">
                     <head>
@@ -472,13 +474,12 @@ public class EmailServiceImpl implements EmailService {
                     .replace("{{NAME}}", displayName)
                     .replace("{{OTP}}", otp);
 
-                helper.setText(html, true);
-                mailSender.send(message);
-                log.info("📧 [MAIL SENT] Đã gửi email mã OTP đăng ký thành công tới {}", toEmail);
-
-            } catch (Exception e) {
-                log.warn("⚠️ Không thể gửi email OTP tới {}: {}", toEmail, e.getMessage());
-            }
-        });
+            helper.setText(html, true);
+            mailSender.send(message);
+            log.info("📧 [MAIL SENT] Đã gửi email mã OTP đăng ký thành công tới {}", toEmail);
+        } catch (Exception e) {
+            log.error("❌ Không thể gửi email OTP tới {}: {}", toEmail, e.getMessage(), e);
+            throw new AppException(500, "Không thể gửi email OTP qua Gmail SMTP (" + e.getMessage() + "). Vui lòng kiểm tra cấu hình MAIL_USERNAME/MAIL_PASSWORD (App Password).");
+        }
     }
 }

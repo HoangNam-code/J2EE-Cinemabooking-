@@ -22,6 +22,7 @@ import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.BatchMapping;
 import org.springframework.graphql.data.method.annotation.MutationMapping;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 
 import java.time.LocalDate;
@@ -195,18 +196,21 @@ public class CinemaGraphQLController {
     // ==========================================
 
     @MutationMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public MovieDetailResponse createMovie(@Argument MovieCreateRequest input) {
         log.info("[GraphQL Mutation] Tạo phim mới: {}", input.getMovieName());
         return movieService.createMovie(input);
     }
 
     @MutationMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public MovieDetailResponse updateMovie(@Argument Integer id, @Argument MovieCreateRequest input) {
         log.info("[GraphQL Mutation] Cập nhật phim ID: {}", id);
         return movieService.updateMovie(id, input);
     }
 
     @MutationMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public Boolean deleteMovie(@Argument Integer id) {
         log.info("[GraphQL Mutation] Xóa phim ID: {}", id);
         movieService.deleteMovie(id);
@@ -214,11 +218,13 @@ public class CinemaGraphQLController {
     }
 
     @QueryMapping
+    @PreAuthorize("isAuthenticated()")
     public BookingSummaryResponse bookingSummary(@Argument Integer bookingId) {
         return bookingService.getBookingSummary(bookingId);
     }
 
     @MutationMapping
+    @PreAuthorize("isAuthenticated()")
     public Boolean cancelBooking(@Argument Integer bookingId) {
         try {
             bookingService.cancelBooking(bookingId, null);

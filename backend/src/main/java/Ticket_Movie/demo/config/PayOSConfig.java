@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Configuration;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.*;
 
 @Configuration
@@ -73,7 +74,10 @@ public class PayOSConfig {
             return false;
         }
         String generatedSignature = createSignatureFromObj(data);
-        return generatedSignature.equalsIgnoreCase(currentSignature);
+        return MessageDigest.isEqual(
+                generatedSignature.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
+                currentSignature.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     @SuppressWarnings("unchecked")

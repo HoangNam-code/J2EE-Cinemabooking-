@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" width="1600" height="980" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="980" fill="#f8fafc"/>
+
+  <!-- Main Title -->
+  <text x="800" y="42" text-anchor="middle" font-size="25" font-weight="800" fill="#0f172a" letter-spacing="0.5">
+    CINEPRIME — SƠ ĐỒ KIẾN TRÚC &amp; VẬN HÀNH CHI TIẾT HỆ THỐNG (OPERATIONAL ARCHITECTURE)
+  </text>
+
+  <!-- ==================== ZONE 1: CLIENT / PRESENTATION LAYER ==================== -->
+  <rect x="30" y="65" width="1210" height="190" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2" filter="url(#shadow)"/>
+  <text x="115" y="135" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">ZONE 1</text>
+  <text x="115" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">CLIENT /</text>
+  <text x="115" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">PRESENTATION</text>
+  <text x="115" y="193" text-anchor="middle" font-size="13" font-weight="700" fill="#1e40af">LAYER</text>
+
+  <text x="710" y="92" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">
+    React 18.2 + Vite 5.1 + Tailwind CSS 3.4 + Framer Motion (Port 5173)
+  </text>
+
+  <!-- Customer Card -->
+  <rect x="200" y="108" width="335" height="130" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="200" y="108" width="335" height="30" rx="10" fill="#2563eb"/>
+  <rect x="200" y="124" width="335" height="14" fill="#2563eb"/>
+  <text x="367" y="128" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">CUSTOMER (/, /movies/:id, /booking)</text>
+  <text x="215" y="158" font-size="12" fill="#1e293b">• Trang chủ, Tìm kiếm &amp; Chi tiết phim (GraphQL/REST)</text>
+  <text x="215" y="178" font-size="12" fill="#1e293b">• Sơ đồ 84 ghế, Chọn Combo &amp; Voucher tự động</text>
+  <text x="215" y="198" font-size="12" fill="#1e293b">• Thanh toán VNPay / VietQR PayOS, Ví vé QR</text>
+  <text x="215" y="218" font-size="12" fill="#1e293b">• Trợ lý ảo CineAI Chat &amp; Đăng ký OTP / OAuth2</text>
+
+  <!-- Staff Card -->
+  <rect x="555" y="108" width="320" height="130" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="555" y="108" width="320" height="30" rx="10" fill="#2563eb"/>
+  <rect x="555" y="124" width="320" height="14" fill="#2563eb"/>
+  <text x="715" y="128" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">STAFF (/staff/scanner)</text>
+  <text x="570" y="160" font-size="12" fill="#1e293b">• Quét mã QR Check-in vé điện tử tại rạp</text>
+  <text x="570" y="182" font-size="12" fill="#1e293b">• Quản lý giao nhận quầy bắp nước</text>
+  <text x="570" y="204" font-size="12" fill="#1e293b">• Khóa / mở bảo trì ghế theo phòng chiếu</text>
+  <text x="570" y="226" font-size="12" fill="#1e293b">• Bảo vệ bởi StaffRoute + ROLE_STAFF</text>
+
+  <!-- Admin Card -->
+  <rect x="895" y="108" width="325" height="130" rx="10" fill="#ffffff" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="895" y="108" width="325" height="30" rx="10" fill="#2563eb"/>
+  <rect x="895" y="124" width="325" height="14" fill="#2563eb"/>
+  <text x="1057" y="128" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">ADMIN (/admin)</text>
+  <text x="910" y="160" font-size="12" fill="#1e293b">• CRUD Phim, Thể loại, Rạp, Suất chiếu, Voucher</text>
+  <text x="910" y="182" font-size="12" fill="#1e293b">• Thống kê doanh thu, Quản lý đơn vé &amp; User</text>
+  <text x="910" y="204" font-size="12" fill="#1e293b">• Seminar GraphQL Studio (Test Query/Mutation)</text>
+  <text x="910" y="226" font-size="12" fill="#1e293b">• Bảo vệ bởi AdminRoute + ROLE_ADMIN</text>
+
+  <!-- Arrows Zone 1 -> Zone 2 -->
+  <line x1="420" y1="255" x2="420" y2="292" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="430" y="279" font-size="12" font-weight="700" fill="#1e293b">HTTP/HTTPS • Bearer JWT (REST JSON)</text>
+  <line x1="950" y1="255" x2="950" y2="292" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="960" y="279" font-size="12" font-weight="700" fill="#1e293b">POST /graphql (Query &amp; Admin Mutation)</text>
+
+  <!-- ==================== ZONE 2: BACKEND & OPERATIONAL ENGINE ==================== -->
+  <rect x="30" y="295" width="1210" height="450" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.2" filter="url(#shadow)"/>
+  <text x="115" y="485" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">ZONE 2</text>
+  <text x="115" y="507" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">BACKEND &amp;</text>
+  <text x="115" y="525" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">OPERATIONAL</text>
+  <text x="115" y="543" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">ENGINE</text>
+
+  <text x="710" y="322" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">
+    Spring Boot 3.3.4 (Java 17 • Port 8088)
+  </text>
+
+  <!-- Security Gate Bar -->
+  <rect x="200" y="335" width="1020" height="40" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="710" y="360" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">
+    Spring Security 6 • JwtAuthFilter (Stateless JWT) • RBAC (ADMIN / STAFF / CUSTOMER) • @EnableMethodSecurity
+  </text>
+
+  <!-- Dual API Layer -->
+  <line x1="445" y1="375" x2="445" y2="395" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="965" y1="375" x2="965" y2="395" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- REST API Box -->
+  <rect x="200" y="397" width="495" height="82" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="447" y="420" text-anchor="middle" font-size="14" font-weight="800" fill="#0f766e">RESTful API (/api/v1/*)</text>
+  <text x="215" y="442" font-size="12" fill="#1e293b">• Public: /auth/**, GET /movies, /showtimes, /foods, /promotions, /ai/**</text>
+  <text x="215" y="462" font-size="12" fill="#1e293b">• Protected: /bookings/**, /payments/**, /staff/** (STAFF/ADMIN), /admin/**</text>
+
+  <!-- GraphQL API Box -->
+  <rect x="715" y="397" width="505" height="82" rx="10" fill="#fdf4ff" stroke="#a21caf" stroke-width="1.8"/>
+  <text x="967" y="420" text-anchor="middle" font-size="14" font-weight="800" fill="#86198f">Spring for GraphQL (/graphql, /graphiql)</text>
+  <text x="730" y="442" font-size="12" fill="#1e293b">• @QueryMapping (Public) • @MutationMapping (@PreAuthorize ADMIN)</text>
+  <text x="730" y="462" font-size="12" fill="#1e293b">• @BatchMapping (Anti N+1 Query) • GlobalGraphQlExceptionHandler (401/403)</text>
+
+  <!-- Arrows to Service Pipelines -->
+  <line x1="445" y1="479" x2="445" y2="500" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="965" y1="479" x2="965" y2="500" stroke="#334155" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Operational Engine Outer Box -->
+  <rect x="200" y="502" width="1020" height="225" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="710" y="524" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">
+    LUỒNG VẬN HÀNH NGHIỆP VỤ CỐT LÕI (SERVICE LAYER &amp; CORE ENGINE)
+  </text>
+
+  <!-- Pipeline 1: Auth & OTP -->
+  <rect x="218" y="538" width="480" height="82" rx="8" fill="#f8fafc" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="232" y="558" font-size="12.5" font-weight="800" fill="#0369a1">[1] Luồng Xác Thực &amp; OTP Email</text>
+  <text x="232" y="578" font-size="11.5" fill="#1e293b">Đăng ký → Sinh OTP 6 số (5p) → Gửi đồng bộ Gmail SMTP (báo lỗi nếu fail)</text>
+  <text x="232" y="596" font-size="11.5" fill="#1e293b">Hoặc Google OAuth2 (ID Token) → BCrypt Hash → Cấp JWT Bearer Token</text>
+  <text x="232" y="612" font-size="11" font-weight="700" fill="#0369a1">OtpServiceImpl • EmailServiceImpl • JwtTokenProvider</text>
+
+  <!-- Pipeline 2: Booking & Seat Lock -->
+  <rect x="720" y="538" width="482" height="82" rx="8" fill="#f8fafc" stroke="#059669" stroke-width="1.5"/>
+  <text x="734" y="558" font-size="12.5" font-weight="800" fill="#047857">[2] Luồng Đặt Vé &amp; Khóa Ghế Chống Trùng</text>
+  <text x="734" y="578" font-size="11.5" fill="#1e293b">Chọn ghế → PESSIMISTIC_WRITE (SELECT FOR UPDATE theo seatId ASC)</text>
+  <text x="734" y="596" font-size="11.5" fill="#1e293b">Isolation READ_COMMITTED (giữ 10p) • Cron Job tự nhả ghế quá hạn</text>
+  <text x="734" y="612" font-size="11" font-weight="700" fill="#047857">SeatRepository • BookingServiceImpl • BookingCleanupTask (409 Conflict)</text>
+
+  <!-- Pipeline 3: Payment & Ticket -->
+  <rect x="218" y="632" width="480" height="82" rx="8" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+  <text x="232" y="652" font-size="12.5" font-weight="800" fill="#b45309">[3] Luồng Thanh Toán, Idempotency &amp; Xuất Vé QR</text>
+  <text x="232" y="672" font-size="11.5" fill="#1e293b">VNPay (Verify HMAC-SHA512 + Amount) / PayOS (Verify HMAC-SHA256 IPN)</text>
+  <text x="232" y="690" font-size="11.5" fill="#1e293b">Idempotent check (tránh cộng 2 lần) → Sinh mã QR ZXing + Email vé Async</text>
+  <text x="232" y="706" font-size="11" font-weight="700" fill="#b45309">PaymentServiceImpl • PayOSServiceImpl • QRCodeGenerator</text>
+
+  <!-- Pipeline 4: AI & Staff Ops -->
+  <rect x="720" y="632" width="482" height="82" rx="8" fill="#f8fafc" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="734" y="652" font-size="12.5" font-weight="800" fill="#6d28d9">[4] Luồng Trợ Lý CineAI &amp; Vận Hành Tại Rạp</text>
+  <text x="734" y="672" font-size="11.5" fill="#1e293b">CineAI truy vấn DB thực tế (Phim, Suất chiếu, Combo, Voucher) → Gemini AI</text>
+  <text x="734" y="690" font-size="11.5" fill="#1e293b">Staff quét QR Check-in vé, cập nhật bắp nước, khóa bảo trì ghế</text>
+  <text x="734" y="706" font-size="11" font-weight="700" fill="#6d28d9">AiController • StaffController • GlobalExceptionHandler</text>
+
+  <!-- Arrow Zone 2 -> Zone 3 -->
+  <line x1="710" y1="745" x2="710" y2="782" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ==================== ZONE 3: DATA PERSISTENCE LAYER ==================== -->
+  <rect x="30" y="785" width="1210" height="165" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.2" filter="url(#shadow)"/>
+  <text x="115" y="858" text-anchor="middle" font-size="14" font-weight="800" fill="#312e81">ZONE 3</text>
+  <text x="115" y="880" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">DATA</text>
+  <text x="115" y="898" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">LAYER</text>
+
+  <!-- ORM Bar -->
+  <rect x="200" y="800" width="1020" height="36" rx="8" fill="#312e81"/>
+  <text x="710" y="823" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">
+    Spring Data JPA / Hibernate ORM 6.5 + HikariCP Connection Pool (12 Repositories • ddl-auto=none)
+  </text>
+
+  <!-- DB Box -->
+  <rect x="200" y="848" width="1020" height="84" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="1.8"/>
+  <!-- DB Icon -->
+  <ellipse cx="260" cy="872" rx="28" ry="9" fill="#4f46e5"/>
+  <path d="M232,872 L232,912 A28,9 0 0,0 288,912 L288,872" fill="#4f46e5"/>
+  <ellipse cx="260" cy="872" rx="28" ry="9" fill="#818cf8" stroke="#312e81" stroke-width="1.5"/>
+  <path d="M232,892 A28,9 0 0,0 288,892" fill="none" stroke="#c7d2fe" stroke-width="1.5"/>
+
+  <text x="310" y="880" font-size="15" font-weight="800" fill="#1e1b4b">MySQL 8.0 (cinemabooking • Port 3306)</text>
+  <text x="310" y="903" font-size="12.5" fill="#1e293b">
+    <tspan font-weight="700">13 Bảng / JPA Entities:</tspan> Users, Movies, Categories, Cinemas, Rooms, Seats, Showtimes,
+  </text>
+  <text x="310" y="921" font-size="12.5" fill="#1e293b">
+    Bookings, Tickets, BookingFoods, Foods, Promotions, Payments (utf8mb4_unicode_ci)
+  </text>
+
+  <!-- ==================== RIGHT SIDEBAR: EXTERNAL SERVICES ==================== -->
+  <rect x="1265" y="65" width="305" height="885" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="2.2" filter="url(#shadow)"/>
+  <text x="1417" y="102" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">EXTERNAL SERVICES</text>
+  <text x="1417" y="122" text-anchor="middle" font-size="14" font-weight="800" fill="#b45309">&amp; INTEGRATIONS</text>
+
+  <!-- Ext 1: VNPay -->
+  <rect x="1285" y="150" width="265" height="125" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="1285" y="150" width="8" height="125" rx="4" fill="#d97706"/>
+  <text x="1420" y="182" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">VNPay Sandbox</text>
+  <text x="1420" y="205" text-anchor="middle" font-size="12" fill="#334155">Thanh toán cổng VNPAY</text>
+  <text x="1420" y="225" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Verify HMAC-SHA512</text>
+  <text x="1420" y="245" text-anchor="middle" font-size="11.5" fill="#475569">+ Kiểm tra vnp_Amount</text>
+
+  <!-- Ext 2: PayOS -->
+  <rect x="1285" y="300" width="265" height="125" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="1285" y="300" width="8" height="125" rx="4" fill="#d97706"/>
+  <text x="1420" y="332" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">VietQR PayOS</text>
+  <text x="1420" y="355" text-anchor="middle" font-size="12" fill="#334155">QR Chuyển khoản ngân hàng</text>
+  <text x="1420" y="375" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Webhook IPN (HMAC-SHA256)</text>
+  <text x="1420" y="395" text-anchor="middle" font-size="11.5" fill="#475569">+ Auto Polling Check Status</text>
+
+  <!-- Ext 3: Gemini AI -->
+  <rect x="1285" y="450" width="265" height="125" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="1285" y="450" width="8" height="125" rx="4" fill="#d97706"/>
+  <text x="1420" y="482" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Google Gemini AI</text>
+  <text x="1420" y="505" text-anchor="middle" font-size="12" fill="#334155">Trợ lý ảo CineAI v2.0</text>
+  <text x="1420" y="525" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Tư vấn phim &amp; suất chiếu</text>
+  <text x="1420" y="545" text-anchor="middle" font-size="11.5" fill="#475569">Gợi ý Combo &amp; Mã giảm giá</text>
+
+  <!-- Ext 4: Gmail SMTP -->
+  <rect x="1285" y="600" width="265" height="125" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="1285" y="600" width="8" height="125" rx="4" fill="#d97706"/>
+  <text x="1420" y="632" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Gmail SMTP (TLS:587)</text>
+  <text x="1420" y="655" text-anchor="middle" font-size="12" fill="#334155">Spring Mail + App Password</text>
+  <text x="1420" y="675" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Sync OTP Đăng ký (5 phút)</text>
+  <text x="1420" y="695" text-anchor="middle" font-size="11.5" fill="#475569">+ Async Email Vé QR ZXing</text>
+
+  <!-- Ext 5: Google OAuth2 -->
+  <rect x="1285" y="750" width="265" height="125" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <rect x="1285" y="750" width="8" height="125" rx="4" fill="#d97706"/>
+  <text x="1420" y="782" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Google Sign-In</text>
+  <text x="1420" y="805" text-anchor="middle" font-size="12" fill="#334155">Đăng nhập nhanh OAuth2</text>
+  <text x="1420" y="825" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">Xác minh Google ID Token</text>
+  <text x="1420" y="845" text-anchor="middle" font-size="11.5" fill="#475569">Tự động tạo User &amp; cấp JWT</text>
+
+  <!-- Bidirectional dashed arrows between Zone 2 and External Services -->
+  <path d="M 1220 660 L 1252 660 L 1252 212 L 1283 212" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-amber)" marker-start="url(#arrow-amber)"/>
+  <path d="M 1220 660 L 1252 660 L 1252 362 L 1283 362" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+  <path d="M 1220 660 L 1252 660 L 1252 512 L 1283 512" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+  <path d="M 1220 578 L 1252 578 L 1252 662 L 1283 662" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+  <path d="M 1220 578 L 1252 578 L 1252 812 L 1283 812" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-amber)"/>
+</svg>

@@ -11,5 +11,6 @@ import java.util.Optional;
 public interface PaymentRepository extends JpaRepository<Payment, Integer> {
     Optional<Payment> findByBookingBookingId(Integer bookingId);
     Optional<Payment> findByTransactionId(String transactionId);
+    List<Payment> findByTransactionIdContaining(String transactionId);
     List<Payment> findByStatus(Payment.Status status);
 }

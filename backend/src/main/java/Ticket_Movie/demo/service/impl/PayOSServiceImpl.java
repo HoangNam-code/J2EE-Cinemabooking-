@@ -284,14 +284,51 @@ public class PayOSServiceImpl implements PayOSService {
             }
 
             if ("00".equals(code)) {
-                // Tìm kiếm Payment theo transactionId = orderCode
-                Payment payment = paymentRepository.findByTransactionId(orderCode).orElse(null);
-                if (payment != null && payment.getStatus() != Payment.Status.SUCCESS) {
-                    payment.setStatus(Payment.Status.SUCCESS);
-                    paymentRepository.save(payment);
-                    bookingService.confirmBookingPayment(payment.getBooking().getBookingId(), orderCode);
-                    log.info("PayOS Webhook: Đã xác nhận thanh toán đơn #{} thành công!", payment.getBooking().getBookingId());
+                // Tìm kiếm Payment theo transactionId = orderCode (hỗ trợ cả trường hợp lưu nhiều orderCode ngăn cách bởi dấu phẩy)
+                Payment payment = paymentRepository.findByTransactionId(orderCode)
+                        .orElseGet(() -> paymentRepository.findByTransactionIdContaining(orderCode).stream()
+                                .filter(p -> p.getTransactionId() != null &&
+                                        Arrays.stream(p.getTransactionId().split(","))
+                                                .map(String::trim)
+                                                .anyMatch(orderCode::equals))
+                                .findFirst()
+                                .orElse(null));
+
+                if (payment == null) {
+                    log.warn("PayOS Webhook: Không tìm thấy Payment ứng với orderCode={}", orderCode);
+                    return Map.of("error", 0, "message", "Không tìm thấy giao dịch tương ứng");
                 }
+
+                // Idempotency check: Nếu đơn đã thanh toán thành công trước đó thì bỏ qua, tránh xác nhận/gửi mail 2 lần
+                if (payment.getStatus() == Payment.Status.SUCCESS
+                        || (payment.getBooking() != null && payment.getBooking().getStatus() == Booking.Status.PAID)) {
+                    log.info("PayOS Webhook (Idempotent): Đơn #{} đã ở trạng thái PAID/SUCCESS, bỏ qua xử lý lặp.",
+                            payment.getBooking() != null ? payment.getBooking().getBookingId() : null);
+                    return Map.of("error", 0, "message", "Đơn hàng đã được xác nhận trước đó");
+                }
+
+                // Kiểm tra số tiền thực nhận >= số tiền đơn hàng
+                long paidAmount = 0L;
+                Object amountObj = data.get("amount");
+                if (amountObj instanceof Number num) {
+                    paidAmount = num.longValue();
+                } else if (amountObj != null) {
+                    try {
+                        paidAmount = Long.parseLong(String.valueOf(amountObj));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                if (payment.getAmount() != null && paidAmount < payment.getAmount().longValue()) {
+                    log.warn("PayOS Webhook: Số tiền không khớp cho đơn #{} (expected >= {}, actual = {})",
+                            payment.getBooking().getBookingId(), payment.getAmount(), paidAmount);
+                    return Map.of("error", 1, "message", "Số tiền thanh toán không hợp lệ");
+                }
+
+                payment.setStatus(Payment.Status.SUCCESS);
+                payment.setTransactionId(orderCode);
+                paymentRepository.save(payment);
+                bookingService.confirmBookingPayment(payment.getBooking().getBookingId(), orderCode);
+                log.info("PayOS Webhook: Đã xác nhận thanh toán đơn #{} thành công!", payment.getBooking().getBookingId());
             }
 
             return Map.of("error", 0, "message", "Xác nhận Webhook thành công");

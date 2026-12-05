@@ -229,7 +229,7 @@ export const LoginPage = () => {
                 <input
                   type="text"
                   required
-                  placeholder="admin, staff01, hoặc customer01"
+                  placeholder="Nhập tên đăng nhập"
                   value={form.username}
                   onChange={(e) => setForm({ ...form, username: e.target.value })}
                   className="w-full pl-10 pr-3.5 py-2.5 bg-neutral-900 border border-neutral-800 rounded-xl text-xs sm:text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-amber-400 transition-colors"
@@ -243,9 +243,11 @@ export const LoginPage = () => {
                 <label className="block text-xs font-mono text-neutral-400 uppercase">
                   Mật Khẩu
                 </label>
-                <span className="text-[11px] text-neutral-500 font-mono">
-                  Mặc định: 123456
-                </span>
+                {window.location.search.includes('admin') && (
+                  <span className="text-[11px] text-neutral-500 font-mono">
+                    Mặc định: 123456
+                  </span>
+                )}
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-neutral-500">
@@ -312,19 +314,6 @@ export const LoginPage = () => {
                   </div>
                 )}
               </div>
-
-              {/* Facebook Login Button */}
-              <button
-                type="button"
-                onClick={() => handleOpenSocialModal('FACEBOOK')}
-                disabled={loading}
-                className="w-full py-2.5 px-3 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700/80 rounded-full text-xs font-semibold text-neutral-200 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm hover:border-neutral-500"
-              >
-                <svg className="w-4 h-4 shrink-0 fill-[#1877F2]" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-                <span>Đăng nhập với Facebook</span>
-              </button>
             </div>
           </div>
 

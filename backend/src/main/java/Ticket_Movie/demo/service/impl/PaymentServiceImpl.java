@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -98,17 +99,53 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     @Transactional
     public PaymentResponse handleVnpayCallback(Map<String, String> queryParams) {
+        String vnp_SecureHash = queryParams.get("vnp_SecureHash");
         String vnp_ResponseCode = queryParams.get("vnp_ResponseCode");
-        String vnp_TxnRef = queryParams.get("vnp_TxnRef"); // chính là paymentId hoặc bookingId
+        String vnp_TxnRef = queryParams.get("vnp_TxnRef"); // chính là bookingId
         String vnp_TransactionNo = queryParams.get("vnp_TransactionNo");
+        String vnp_Amount = queryParams.get("vnp_Amount");
 
-        if (vnp_TxnRef == null) {
-            throw new AppException(400, "Thiếu tham số giao dịch VNPAY");
+        if (vnp_TxnRef == null || vnp_SecureHash == null || vnp_SecureHash.isBlank()) {
+            throw new AppException(400, "Thiếu tham số giao dịch hoặc chữ ký xác thực VNPAY");
+        }
+
+        // 1. Xác thực chữ ký HMAC-SHA512 từ VNPAY (chống giả mạo callback)
+        Map<String, String> fieldsToVerify = new HashMap<>(queryParams);
+        fieldsToVerify.remove("vnp_SecureHash");
+        fieldsToVerify.remove("vnp_SecureHashType");
+        String expectedHash = VnpayConfig.hashAllFields(fieldsToVerify, vnpayConfig.getSecretKey());
+        boolean isSignatureValid = MessageDigest.isEqual(
+                expectedHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8),
+                vnp_SecureHash.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8)
+        );
+        if (!isSignatureValid) {
+            throw new AppException(400, "Chữ ký xác thực VNPAY (vnp_SecureHash) không hợp lệ");
         }
 
         Integer bookingId = Integer.parseInt(vnp_TxnRef);
         Payment payment = paymentRepository.findByBookingBookingId(bookingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy giao dịch thanh toán cho booking: " + bookingId));
+
+        // 2. Idempotency check: Nếu giao dịch đã SUCCESS hoặc đơn đã PAID thì trả về kết quả ngay, không xử lý lặp
+        if (payment.getStatus() == Payment.Status.SUCCESS
+                || (payment.getBooking() != null && payment.getBooking().getStatus() == Booking.Status.PAID)) {
+            return PaymentResponse.builder()
+                    .bookingId(bookingId)
+                    .paymentId(payment.getPaymentId())
+                    .amount(payment.getAmount())
+                    .method("VNPAY")
+                    .status(Payment.Status.SUCCESS.name())
+                    .build();
+        }
+
+        // 3. Đối soát số tiền VNPAY trả về (đơn vị VNPAY = VNĐ * 100)
+        if (vnp_Amount != null && !vnp_Amount.isBlank() && payment.getAmount() != null) {
+            long expectedAmount = payment.getAmount().multiply(new BigDecimal(100)).longValue();
+            long actualAmount = Long.parseLong(vnp_Amount);
+            if (actualAmount != expectedAmount) {
+                throw new AppException(400, "Số tiền thanh toán VNPAY không khớp với đơn hàng");
+            }
+        }
 
         if ("00".equals(vnp_ResponseCode)) {
             payment.setStatus(Payment.Status.SUCCESS);
