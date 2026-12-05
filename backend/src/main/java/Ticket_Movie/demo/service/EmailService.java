@@ -14,7 +14,8 @@ public interface EmailService {
     void sendBookingCancellationEmail(Booking booking);
 
     /**
-     * Gửi mã OTP xác thực đăng ký tài khoản qua email
+     * Gửi mã OTP xác thực đăng ký tài khoản qua email.
+     * @return true nếu gửi SMTP thành công, false nếu máy chủ chặn/lỗi SMTP (kích hoạt fallback OTP)
      */
-    void sendRegistrationOtpEmail(String toEmail, String otp, String fullName);
+    boolean sendRegistrationOtpEmail(String toEmail, String otp, String fullName);
 }

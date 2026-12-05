@@ -39,8 +39,11 @@ public class AuthController {
     @PostMapping("/send-register-otp")
     @Operation(summary = "Gửi mã xác thực OTP 6 chữ số về email để xác thực đăng ký")
     public ResponseEntity<ApiResponse<String>> sendRegisterOtp(@Valid @RequestBody SendOtpRequest request) {
-        userService.sendRegisterOtp(request);
-        return ResponseEntity.ok(ApiResponse.success("Mã xác thực OTP đã được gửi tới email " + request.getEmail(), "OTP_SENT"));
+        String result = userService.sendRegisterOtp(request);
+        String msg = "OTP_SENT".equals(result)
+                ? "Mã xác thực OTP đã được gửi tới email " + request.getEmail()
+                : "Máy chủ Cloud đang hạn chế cổng SMTP, vui lòng dùng mã OTP hiển thị trên màn hình";
+        return ResponseEntity.ok(ApiResponse.success(msg, result));
     }
 
     @PostMapping("/register")

@@ -453,7 +453,16 @@ export const RegisterPage = () => {
                 </div>
               </div>
 
-
+              {devOtpHint && (
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-center space-y-1.5">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-amber-300">
+                    Mã OTP dự phòng (Cloud SMTP bị giới hạn)
+                  </div>
+                  <div className="text-2xl font-mono font-extrabold tracking-[8px] text-white select-all">
+                    {devOtpHint}
+                  </div>
+                </div>
+              )}
 
               {/* OTP Input */}
               <div>

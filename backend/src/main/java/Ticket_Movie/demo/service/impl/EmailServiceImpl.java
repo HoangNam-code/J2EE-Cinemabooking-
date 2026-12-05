@@ -406,7 +406,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendRegistrationOtpEmail(String toEmail, String otp, String fullName) {
+    public boolean sendRegistrationOtpEmail(String toEmail, String otp, String fullName) {
         if (toEmail == null || toEmail.trim().isEmpty()) {
             throw new AppException(400, "Địa chỉ email không hợp lệ");
         }
@@ -477,9 +477,10 @@ public class EmailServiceImpl implements EmailService {
             helper.setText(html, true);
             mailSender.send(message);
             log.info("📧 [MAIL SENT] Đã gửi email mã OTP đăng ký thành công tới {}", toEmail);
+            return true;
         } catch (Exception e) {
-            log.error("❌ Không thể gửi email OTP tới {}: {}", toEmail, e.getMessage(), e);
-            throw new AppException(500, "Không thể gửi email OTP qua Gmail SMTP (" + e.getMessage() + "). Vui lòng kiểm tra cấu hình MAIL_USERNAME/MAIL_PASSWORD (App Password).");
+            log.warn("⚠️ Không thể gửi email OTP qua SMTP tới {} ({}) — chuyển sang Fallback OTP.", toEmail, e.getMessage());
+            return false;
         }
     }
 }

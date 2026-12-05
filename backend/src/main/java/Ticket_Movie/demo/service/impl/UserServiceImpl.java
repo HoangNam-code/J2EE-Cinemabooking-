@@ -91,10 +91,10 @@ public class UserServiceImpl implements UserService {
         // Sinh mã OTP 6 số và lưu vào cache 5 phút
         String otp = otpService.generateAndSaveOtp(request.getEmail().trim());
 
-        // Gửi email chứa mã OTP
-        emailService.sendRegistrationOtpEmail(request.getEmail().trim(), otp, request.getFullName());
+        // Gửi email chứa mã OTP (nếu Cloud chặn cổng SMTP 587 thì trả về mã OTP để Frontend hiển thị fallback)
+        boolean emailSent = emailService.sendRegistrationOtpEmail(request.getEmail().trim(), otp, request.getFullName());
 
-        return otp;
+        return emailSent ? "OTP_SENT" : otp;
     }
 
     @Override
