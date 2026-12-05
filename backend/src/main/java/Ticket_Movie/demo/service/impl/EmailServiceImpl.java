@@ -8,6 +8,7 @@ import Ticket_Movie.demo.entity.Ticket;
 import Ticket_Movie.demo.exception.AppException;
 import Ticket_Movie.demo.repository.PaymentRepository;
 import Ticket_Movie.demo.service.EmailService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,9 +18,14 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -37,12 +43,62 @@ public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
     private final PaymentRepository paymentRepository;
+    private final ObjectMapper objectMapper;
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
 
     // Lưu thời điểm gửi mail gần nhất của từng bookingId để chống gửi trùng khi polling/webhook gọi đồng thời
     private final Map<Integer, Long> recentSentBookings = new ConcurrentHashMap<>();
 
     @Value("${spring.mail.username:no-reply@cineprime.vn}")
     private String fromEmail;
+
+    @Value("${brevo.api-key:}")
+    private String brevoApiKey;
+
+    private static final String BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+
+    /**
+     * Helper gửi email HTML thống nhất:
+     * - Ưu tiên Brevo HTTP API (cổng HTTPS 443) nếu đã cấu hình BREVO_API_KEY (không bị chặn trên Railway).
+     * - Ngược lại sử dụng JavaMailSender (Gmail SMTP).
+     */
+    private void sendHtmlEmail(String toEmail, String subject, String htmlContent) throws Exception {
+        if (brevoApiKey != null && !brevoApiKey.isBlank()) {
+            Map<String, Object> payload = new LinkedHashMap<>();
+            payload.put("sender", Map.of("name", "CinePrime Cinema", "email", fromEmail));
+            payload.put("to", List.of(Map.of("email", toEmail)));
+            payload.put("subject", subject);
+            payload.put("htmlContent", htmlContent);
+
+            String jsonBody = objectMapper.writeValueAsString(payload);
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(BREVO_API_URL))
+                    .header("accept", "application/json")
+                    .header("api-key", brevoApiKey.trim())
+                    .header("content-type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
+                    .timeout(Duration.ofSeconds(15))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() < 200 || response.statusCode() >= 300) {
+                throw new RuntimeException("Brevo API trả về HTTP " + response.statusCode() + ": " + response.body());
+            }
+            log.info("📧 [BREVO SENT] Đã gửi email qua Brevo HTTPS API tới {}", toEmail);
+            return;
+        }
+
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        helper.setFrom(fromEmail, "CinePrime Cinema");
+        helper.setTo(toEmail);
+        helper.setSubject(subject);
+        helper.setText(htmlContent, true);
+        mailSender.send(message);
+    }
 
     private static final DateTimeFormatter DATE_TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss - dd/MM/yyyy");
 
@@ -181,13 +237,7 @@ public class EmailServiceImpl implements EmailService {
             try {
                 String encodedQr = URLEncoder.encode(qrCodeData, StandardCharsets.UTF_8);
                 String qrImageUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=" + encodedQr;
-
-                MimeMessage message = mailSender.createMimeMessage();
-                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-
-                helper.setFrom(fromEmail, "CinePrime Cinema");
-                helper.setTo(recipientEmail);
-                helper.setSubject("🎟️ [CinePrime] Vé điện tử & Biên lai thanh toán #" + bookingRef + " - " + movieName);
+                String subject = "🎟️ [CinePrime] Vé điện tử & Biên lai thanh toán #" + bookingRef + " - " + movieName;
 
                 String foodSectionHtml = hasFoods ? String.format("""
                     <div style="margin-top: 18px;">
@@ -371,8 +421,7 @@ public class EmailServiceImpl implements EmailService {
                         .replace("{{QR_CODE_TEXT}}", qrCodeData)
                         .replace("{{FROM_EMAIL}}", fromEmail);
 
-                helper.setText(htmlContent, true);
-                mailSender.send(message);
+                sendHtmlEmail(recipientEmail, subject, htmlContent);
                 log.info("📧 [MAIL SENT] Đã gửi email vé điện tử & biên lai #{} tới {}", bookingRef, recipientEmail);
 
             } catch (Exception e) {
@@ -392,13 +441,9 @@ public class EmailServiceImpl implements EmailService {
 
         CompletableFuture.runAsync(() -> {
             try {
-                MimeMessage message = mailSender.createMimeMessage();
-                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-                helper.setFrom(fromEmail, "CinePrime Cinema");
-                helper.setTo(recipientEmail);
-                helper.setSubject("⚠️ [CinePrime] Thông báo hủy đơn đặt vé #" + bookingRef);
-                helper.setText("<div style='font-family: sans-serif; padding: 20px;'><h3>Thông báo hủy đơn vé #" + bookingRef + "</h3><p>Đơn đặt vé xem phim của bạn đã được hủy thành công theo yêu cầu hoặc do hết hạn giữ chỗ.</p></div>", true);
-                mailSender.send(message);
+                String subject = "⚠️ [CinePrime] Thông báo hủy đơn đặt vé #" + bookingRef;
+                String html = "<div style='font-family: sans-serif; padding: 20px;'><h3>Thông báo hủy đơn vé #" + bookingRef + "</h3><p>Đơn đặt vé xem phim của bạn đã được hủy thành công theo yêu cầu hoặc do hết hạn giữ chỗ.</p></div>";
+                sendHtmlEmail(recipientEmail, subject, html);
             } catch (Exception e) {
                 log.warn("Không thể gửi email hủy vé: {}", e.getMessage());
             }
@@ -412,11 +457,7 @@ public class EmailServiceImpl implements EmailService {
         }
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setFrom(fromEmail, "CinePrime Cinema");
-            helper.setTo(toEmail.trim());
-            helper.setSubject("🔐 [CinePrime] Mã xác thực đăng ký tài khoản: " + otp);
+            String subject = "🔐 [CinePrime] Mã xác thực đăng ký tài khoản: " + otp;
 
             String displayName = (fullName != null && !fullName.trim().isEmpty()) ? fullName : "Quý khách";
 
@@ -474,8 +515,7 @@ public class EmailServiceImpl implements EmailService {
                     .replace("{{NAME}}", displayName)
                     .replace("{{OTP}}", otp);
 
-            helper.setText(html, true);
-            mailSender.send(message);
+            sendHtmlEmail(toEmail.trim(), subject, html);
             log.info("📧 [MAIL SENT] Đã gửi email mã OTP đăng ký thành công tới {}", toEmail);
             return true;
         } catch (Exception e) {
