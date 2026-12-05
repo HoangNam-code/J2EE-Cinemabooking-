@@ -40,6 +40,7 @@ export const RegisterPage = () => {
   });
 
   const [otp, setOtp] = useState('');
+  const [devOtpHint, setDevOtpHint] = useState('');
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState('');
   const [loading, setLoading] = useState(false);
