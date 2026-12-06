@@ -384,39 +384,6 @@ export const SeminarGraphQLStudio = () => {
         </div>
       </div>
 
-      {/* Kiến trúc & So sánh cốt lõi */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-5 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400">
-            <Cpu className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-white text-base">Chống N+1 Query bằng @BatchMapping</h3>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Khi truy vấn danh sách Phim kèm Suất Chiếu, thay vì chạy 1 câu lấy danh sách phim rồi N câu truy vấn suất chiếu từng phim, Spring for GraphQL gom N phim lại và thực thi đúng <strong>1 câu SQL Batch duy nhất</strong> (<code className="text-purple-300">WHERE movieId IN (...)</code>).
-          </p>
-        </div>
-
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-5 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <Layers className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-white text-base">Giải quyết Under-fetching</h3>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Thay vì màn hình chi tiết phim phải gọi 2 endpoints REST riêng biệt (<code className="text-neutral-300">GET /movies/1</code> và <code className="text-neutral-300">GET /showtimes/movie/1</code>), GraphQL gom toàn bộ vào <strong>1 HTTP Request duy nhất</strong>.
-          </p>
-        </div>
-
-        <div className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-5 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-          <h3 className="font-bold text-white text-base">Global Exception Handler Chuẩn Spec</h3>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Lớp <code className="text-emerald-300">GlobalGraphQlExceptionHandler</code> tự động bắt các lỗi nghiệp vụ (<code className="text-neutral-300">ResourceNotFoundException</code>, <code className="text-neutral-300">AppException</code>) và chuyển đổi thành cấu trúc <code className="text-emerald-300">GraphQLError</code> chuẩn mực.
-          </p>
-        </div>
-      </div>
-
       {/* Preset Queries Selector */}
       <div className="space-y-3">
         <label className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400">
