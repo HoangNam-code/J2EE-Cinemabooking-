@@ -343,47 +343,6 @@ export const SeminarGraphQLStudio = () => {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
-      {/* Banner Giới thiệu Đề tài Seminar */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-950/80 via-neutral-900 to-amber-950/40 border border-purple-500/30 p-6 md:p-8">
-        <div className="relative z-10 max-w-4xl space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> Seminar J2EE
-            </span>
-            <span className="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold">
-              Spring for GraphQL
-            </span>
-            <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold">
-              @BatchMapping N+1 Solution
-            </span>
-          </div>
-
-          <h2 className="text-2xl md:text-3xl font-extrabold text-white font-display">
-            Seminar GraphQL Studio: Tích Hợp Đồ Án CinemaBooking
-          </h2>
-          <p className="text-sm text-neutral-300 leading-relaxed">
-            Hệ thống quản lý rạp chiếu phim tích hợp kiến trúc <strong className="text-white">Spring for GraphQL</strong> để giải quyết triệt để 
-            vấn đề <span className="text-amber-400 font-semibold">Over-fetching</span>, <span className="text-amber-400 font-semibold">Under-fetching</span> và 
-            lỗi <span className="text-purple-400 font-semibold">N+1 Query Problem</span> thông qua kỹ thuật gom batch <code className="bg-neutral-800 px-1.5 py-0.5 rounded text-purple-300">@BatchMapping</code>.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <a
-              href={`${apiOrigin}/graphiql`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Mở GraphiQL IDE Độc Lập (/graphiql)
-            </a>
-            <span className="text-xs text-neutral-400">
-              Endpoint: <code className="text-purple-300">{`${apiOrigin}/graphql`}</code>
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* Preset Queries Selector */}
       <div className="space-y-3">
         <label className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-400">
