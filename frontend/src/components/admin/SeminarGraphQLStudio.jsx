@@ -403,10 +403,7 @@ export const SeminarGraphQLStudio = () => {
                 }`}
               >
                 <div>
-                  <div className={`font-bold text-sm ${isSelected ? 'text-purple-300' : 'text-neutral-200'}`}>
-                    {preset.title}
-                  </div>
-                  <div className="text-xs text-neutral-400 mt-1 line-clamp-2">
+                  <div className="text-xs text-neutral-400 line-clamp-3">
                     {preset.desc}
                   </div>
                 </div>
